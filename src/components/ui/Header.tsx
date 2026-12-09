@@ -30,7 +30,7 @@ function NavLinks() {
 
 export function Header({ name }: { name: string }) {
   return (
-    <header className="no-print border-b border-line bg-navy">
+    <header className="no-print relative z-30 border-b border-line bg-navy">
       <Container>
         <div className="flex h-14 items-center justify-between gap-4">
           <Link

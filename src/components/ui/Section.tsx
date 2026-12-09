@@ -17,6 +17,7 @@ export function Section({
   return (
     <section
       id={id}
+      data-journey={id}
       aria-labelledby={headingId}
       className="scroll-mt-8 border-t border-line py-16 md:py-24"
     >
