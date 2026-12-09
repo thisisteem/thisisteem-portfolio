@@ -3,6 +3,7 @@ import { activities, experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { skills } from "@/content/skills";
+import { staFriendsSteps } from "@/content/sta-friends";
 import type {
   Activity,
   Education,
@@ -12,6 +13,7 @@ import type {
   ProjectGroup,
   ProjectGroupId,
   SkillGroup,
+  StaFriendsStoryStep,
 } from "@/content/types";
 
 const GROUP_ORDER: { id: ProjectGroupId; title: string; compact: boolean }[] = [
@@ -46,6 +48,29 @@ export function getFeaturedCaseStudy(): Project {
     throw new Error("Missing sta-friends project in content.");
   }
   return project;
+}
+
+export function getStaFriendsStory(): {
+  project: Project;
+  steps: StaFriendsStoryStep[];
+} {
+  const project = getFeaturedCaseStudy();
+  const steps = staFriendsSteps.map((step) => {
+    const image = project.images[step.imageIndex];
+    if (!image) {
+      throw new Error(
+        `STA Friends story step "${step.id}" is missing image ${step.imageIndex}.`,
+      );
+    }
+    return {
+      id: step.id,
+      title: step.title,
+      body: step.body,
+      image,
+      showStoreLinks: step.showStoreLinks,
+    };
+  });
+  return { project, steps };
 }
 
 export function getExperience(): Experience[] {

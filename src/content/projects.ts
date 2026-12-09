@@ -26,7 +26,7 @@ export const projects: Project[] = [
     role: "Mobile Developer",
     summary: "Cross-border money transfer mobile app.",
     problem:
-      "A licensed cross-border money transfer app: e-KYC, e-wallet, wallet-to-wallet transfer, dynamic and static QR (TAG31), biometric login, and multi-language support.",
+      "A cross-border money transfer app: e-KYC, e-wallet, wallet-to-wallet transfer, dynamic and static QR (TAG31), biometric login, and multi-language support.",
     outcome: "Owned the project end-to-end.",
     keyStack: ["Flutter", "Dart", "bloc", "Fastlane", "Firebase"],
     stack: [

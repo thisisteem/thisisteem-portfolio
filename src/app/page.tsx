@@ -11,18 +11,18 @@ import {
   getActivities,
   getEducation,
   getExperience,
-  getFeaturedCaseStudy,
   getProfile,
   getProjectGroups,
   getProjects,
   getSkills,
+  getStaFriendsStory,
 } from "@/lib/content";
 
 export default function Home() {
   const profile = getProfile();
   const groups = getProjectGroups();
   const projects = getProjects();
-  const featured = getFeaturedCaseStudy();
+  const featuredStory = getStaFriendsStory();
   const experience = getExperience();
   const activities = getActivities();
   const skills = getSkills();
@@ -32,7 +32,7 @@ export default function Home() {
     <main id="main">
       <Hero profile={profile} />
       <Projects groups={groups} />
-      <StaFriends project={featured} />
+      <StaFriends project={featuredStory.project} steps={featuredStory.steps} />
       <Experience roles={experience} />
       <Skills groups={skills} />
       <Education education={education} />
