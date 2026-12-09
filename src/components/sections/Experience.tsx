@@ -1,49 +1,57 @@
-import type { Activity, Experience as ExperienceRole } from "@/content/types";
+import type { Experience as ExperienceRole } from "@/content/types";
 import { Section } from "@/components/ui/Section";
+import { clsx } from "clsx";
 
-export function Experience({
-  roles,
-  activities,
-}: {
-  roles: ExperienceRole[];
-  activities: Activity[];
-}) {
+export function Experience({ roles }: { roles: ExperienceRole[] }) {
   return (
-    <Section id="experience" title="Experience">
-      <ol className="grid gap-6">
-        {roles.map((role) => (
-          <li key={role.org} className="border-l-2 border-accent pl-4">
-            <h3 className="font-display text-xl font-semibold text-ink">
-              {role.role}
-            </h3>
-            <p className="mt-1 text-sm text-accent">{role.org}</p>
-            {role.period ? (
-              <p className="mt-1 text-sm text-muted">{role.period}</p>
-            ) : null}
-            {role.nda ? (
-              <p className="mt-1 text-xs text-muted">NDA — text only</p>
-            ) : null}
-            <p className="mt-3 max-w-3xl text-base leading-7 text-ink">
-              {role.summary}
-            </p>
+    <Section id="experience" title="Experience" kicker="ci.pipeline">
+      <ol className="grid gap-0">
+        {roles.map((role, index) => (
+          <li key={role.org} className="grid grid-cols-[auto_1fr] gap-4">
+            <div className="flex flex-col items-center">
+              <span
+                className={clsx(
+                  "flex size-8 items-center justify-center border-2",
+                  role.status === "running"
+                    ? "border-accent"
+                    : "border-accent bg-accent",
+                )}
+                aria-hidden
+              >
+                <span
+                  className={clsx(
+                    "size-2.5",
+                    role.status === "running" ? "bg-accent" : "bg-on-accent",
+                  )}
+                />
+              </span>
+              {index < roles.length - 1 ? (
+                <span className="w-px flex-1 bg-line" aria-hidden />
+              ) : null}
+            </div>
+            <article className="widget-outline mb-8 bg-navy-raised p-4 md:p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-display text-xl font-semibold text-ink">
+                  {role.org}
+                </h3>
+                {role.period ? (
+                  <p className="font-mono text-xs text-muted">{role.period}</p>
+                ) : null}
+              </div>
+              <p className="mt-1 text-sm text-accent">{role.role}</p>
+              <p className="mt-2 font-mono text-xs text-muted">
+                job: {role.job}
+                {" · "}
+                {role.status}
+                {role.nda ? " · NDA — text only" : null}
+              </p>
+              <p className="mt-3 max-w-prose text-base leading-7 text-ink">
+                {role.summary}
+              </p>
+            </article>
           </li>
         ))}
       </ol>
-      <h3 className="mt-12 font-display text-2xl font-semibold text-ink">
-        Activities
-      </h3>
-      <ul className="mt-6 grid gap-6">
-        {activities.map((activity) => (
-          <li key={activity.title}>
-            <p className="font-semibold text-ink">{activity.title}</p>
-            <ul className="mt-2 list-disc pl-6 text-sm leading-6 text-muted">
-              {activity.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }

@@ -387,3 +387,22 @@ Title "Activities" with a yellow circle "2" (section number). Five items, as wri
 - Offline-first Flutter POS app (staff + admin), SQL/local storage, hardware: receipt printers, barcode scanners.
 - Internal name WePOS, work tracked on Azure boards. Not confirmed yet whether the name/screens can go public.
 - NDA confirmed 9 Dec 2026: do NOT name WePOS, no screens. Generic description only.
+
+---
+
+# Appendix: owner-verified facts (9 Dec 2026, for PR 2)
+
+- Hugeman Consultant period: Sep 2022 – Jan 2026.
+- LinkedIn: https://www.linkedin.com/in/chakphet-phachanawan
+- GitHub: https://github.com/thisisteem
+- Education: Khon Kaen University, B.Eng. Computer Engineering, second-class honors, GPA 3.44.
+- Location line for the site: "Open to roles in Bangkok or remote".
+- Availability: from 1 January 2027.
+- STA Friends store links: Google Play https://play.google.com/store/apps/details?id=com.sta.stamobileapp ; App Store https://apps.apple.com/co/app/sta-friends/id1455817578
+- STA Friends client: Sri Trang Agro-Industry PCL.
+- STA Friends role: joined at the first feature (login), built most of the app, became Flutter frontend lead and decision-maker in the later phase (sprint planning, code review, mentoring juniors).
+- Skyller Platforms role: Frontend developer (Next.js) — built frontend modules. Not "Mobile Developer".
+- VM KKU: handled App Store and Google Play publishing himself.
+- Has shipped to App Store and Google Play including code signing, TestFlight, Firebase App Distribution.
+- Per-project dates are unknown: hide empty periods in the UI. Do not invent dates.
+

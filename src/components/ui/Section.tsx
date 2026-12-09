@@ -4,10 +4,12 @@ import { Container } from "@/components/ui/Container";
 export function Section({
   id,
   title,
+  kicker,
   children,
 }: {
   id: string;
   title: string;
+  kicker?: string;
   children: ReactNode;
 }) {
   const headingId = `${id}-heading`;
@@ -16,12 +18,15 @@ export function Section({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="border-t border-line py-8 md:py-16"
+      className="scroll-mt-8 border-t border-line py-16 md:py-24"
     >
       <Container>
+        {kicker ? (
+          <p className="font-mono text-xs text-accent">{kicker}</p>
+        ) : null}
         <h2
           id={headingId}
-          className="font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl"
+          className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl"
         >
           {title}
         </h2>

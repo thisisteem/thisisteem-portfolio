@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/ui/Header";
-import { getProfile } from "@/lib/content";
+import { getEducation, getProfile } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -20,6 +20,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 const profile = getProfile();
+const education = getEducation();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,12 +58,17 @@ const jsonLd = {
   jobTitle: profile.role,
   email: profile.email,
   url: SITE_URL,
+  sameAs: [profile.linkedin.href, profile.github.href],
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: education.school,
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
-      <body className="min-h-screen bg-navy font-mono text-ink antialiased">
+      <body className="min-h-screen bg-navy font-display text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

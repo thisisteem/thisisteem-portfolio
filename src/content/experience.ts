@@ -8,38 +8,45 @@ export const experience: Experience[] = [
     summary:
       "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
     nda: true,
+    job: "mobile-developer",
+    status: "running",
   },
   {
     org: "Hugeman Consultant",
     role: "Mobile Developer",
-    period: "",
+    period: "Sep 2022 – Jan 2026",
     summary:
-      "LightRemit, STA Friends, STA Back office, and Skyller Platforms. On STA Friends: frontend technical lead and primary point of contact; code reviews; mentoring; sprint planning; automated CI/CD.",
+      "LightRemit, STA Friends, STA Back office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
     nda: false,
+    job: "mobile-developer",
+    status: "passed",
   },
   {
     org: "Freelance",
     role: "Mobile and frontend developer",
-    period: "",
     summary:
-      "VM KKU, team project: managing pets, tracking vaccines, booking vet appointments, and real-time vet chat.",
+      "VM KKU, team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
     nda: false,
+    job: "mobile-frontend",
+    status: "passed",
   },
   {
     org: "AI9",
     role: "Intern, fullstack",
-    period: "",
     summary:
       "TASANA, team internship: web app for creating and editing timed video subtitles.",
     nda: false,
+    job: "fullstack-intern",
+    status: "passed",
   },
   {
     org: "University projects",
     role: "Design and development",
-    period: "",
     summary:
       "Team of 1–2. Virtual Run KKU, Bioquest, Smart Farm, OKR System, and Dalyble.",
     nda: false,
+    job: "design-dev",
+    status: "passed",
   },
 ];
 
