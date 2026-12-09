@@ -7,6 +7,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { StaFriends } from "@/components/sections/StaFriends";
 import { CaseStudyDialog } from "@/features/case-study/CaseStudyDialog";
+import { MotionLayer } from "@/features/motion/MotionLayer";
 import {
   getActivities,
   getEducation,
@@ -39,6 +40,7 @@ export default function Home() {
       <Activities activities={activities} />
       <Contact profile={profile} />
       <CaseStudyDialog projects={projects} />
+      <MotionLayer />
     </main>
   );
 }
