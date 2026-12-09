@@ -35,7 +35,7 @@ export function Header({ name }: { name: string }) {
         <div className="relative flex h-14 items-center gap-4">
           <Link
             href="/"
-            className="tap inline-flex max-w-[70%] items-center font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
+            className="site-brand tap inline-flex max-w-[min(70%,calc(100%-3.5rem))] min-w-0 items-center truncate font-display text-sm font-semibold text-ink hover:text-accent md:max-w-none md:text-base"
           >
             {name}
           </Link>
@@ -43,7 +43,7 @@ export function Header({ name }: { name: string }) {
           <nav aria-label="Primary" className="ml-auto hidden md:block">
             <NavLinks />
           </nav>
-          <details className="group relative ml-auto md:hidden">
+          <details className="group relative ml-auto shrink-0 md:hidden">
             <summary className="tap inline-flex cursor-pointer items-center justify-center border border-line px-3 text-ink hover:border-accent hover:text-accent">
               <Menu className="size-5 group-open:hidden" aria-hidden="true" />
               <X

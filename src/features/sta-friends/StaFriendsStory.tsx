@@ -230,6 +230,7 @@ export function StaFriendsStory({
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
+                  sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
                   className="sta-phone-img"
                 />
               </span>

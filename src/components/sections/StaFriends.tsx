@@ -44,6 +44,7 @@ export function StaFriends({
                   alt={step.image.alt}
                   width={step.image.width}
                   height={step.image.height}
+                  sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
                   className="sta-phone-img"
                 />
               </StaPhoneFrame>
