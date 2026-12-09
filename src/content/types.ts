@@ -107,3 +107,11 @@ export type ProjectGroup = {
   compact: boolean;
   projects: Project[];
 };
+
+export type StaFriendsStoryStep = {
+  id: string;
+  title: string;
+  body: string;
+  image: ProjectImage;
+  showStoreLinks: boolean;
+};
