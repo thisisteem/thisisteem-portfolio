@@ -1,34 +1,44 @@
+import { Activities } from "@/components/sections/Activities";
 import { Contact } from "@/components/sections/Contact";
+import { Education } from "@/components/sections/Education";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { StaFriends } from "@/components/sections/StaFriends";
+import { CaseStudyDialog } from "@/features/case-study/CaseStudyDialog";
 import {
   getActivities,
+  getEducation,
   getExperience,
   getFeaturedCaseStudy,
   getProfile,
+  getProjectGroups,
   getProjects,
   getSkills,
 } from "@/lib/content";
 
 export default function Home() {
   const profile = getProfile();
+  const groups = getProjectGroups();
   const projects = getProjects();
   const featured = getFeaturedCaseStudy();
   const experience = getExperience();
   const activities = getActivities();
   const skills = getSkills();
+  const education = getEducation();
 
   return (
     <main id="main">
       <Hero profile={profile} />
-      <Projects projects={projects} />
+      <Projects groups={groups} />
       <StaFriends project={featured} />
-      <Experience roles={experience} activities={activities} />
+      <Experience roles={experience} />
       <Skills groups={skills} />
+      <Education education={education} />
+      <Activities activities={activities} />
       <Contact profile={profile} />
+      <CaseStudyDialog projects={projects} />
     </main>
   );
 }

@@ -1,43 +1,55 @@
 import Image from "next/image";
 import type { Profile } from "@/content/types";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 
 export function Hero({ profile }: { profile: Profile }) {
   return (
-    <section id="hero" aria-labelledby="hero-heading" className="py-8 md:py-16">
+    <section aria-labelledby="hero-heading" className="py-16 md:py-24">
       <Container>
-        <h2
-          id="hero-heading"
-          className="font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl"
-        >
-          Hero
-        </h2>
-        <div className="mt-8 grid items-center gap-8 md:grid-cols-[auto_1fr]">
-          <Image
-            src={profile.photo.src}
-            alt={profile.photo.alt}
-            width={profile.photo.width}
-            height={profile.photo.height}
-            priority
-            className="size-40 rounded-full object-cover md:size-48"
-          />
+        <p className="font-mono text-xs text-accent">app.hero</p>
+        <div className="mt-6 grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+          <div className="widget-outline w-fit p-2">
+            <Image
+              src={profile.photo.src}
+              alt={profile.photo.alt}
+              width={profile.photo.width}
+              height={profile.photo.height}
+              priority
+              decoding="async"
+              className="size-40 object-cover md:size-48"
+            />
+          </div>
           <div>
-            <p className="font-display text-4xl font-semibold text-ink md:text-5xl">
-              {profile.name}
-            </p>
-            <p className="mt-2 text-lg text-accent">{profile.role}</p>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
+            <p className="font-mono text-sm text-accent">{profile.role}</p>
+            <h1
+              id="hero-heading"
+              className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink md:text-6xl"
+            >
+              <span className="widget-name">{profile.givenName}</span>
+              <span className="mt-2 block">
+                <span className="widget-name">{profile.familyName}</span>
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
               {profile.pitch}
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <p className="mt-4 font-mono text-sm text-muted">
+              {profile.location}
+            </p>
+            <p className="mt-1 font-mono text-sm text-muted">
+              {profile.availability}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
               {profile.ctas.map((cta) => (
-                <a
+                <ButtonLink
                   key={cta.href}
                   href={cta.href}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center border border-accent px-4 text-sm text-accent"
+                  variant={cta.kind}
+                  download={cta.href.endsWith(".pdf")}
                 >
                   {cta.label}
-                </a>
+                </ButtonLink>
               ))}
             </div>
           </div>

@@ -3,22 +3,34 @@ export type ProjectLink = {
   href: string;
 };
 
+export type DeviceChrome = "phone" | "browser" | "plain";
+
 export type ProjectImage = {
   src: string;
   alt: string;
   width: number;
   height: number;
   promo: boolean;
+  chrome: DeviceChrome;
 };
+
+export type ProjectGroupId = "work" | "freelance" | "internship" | "university";
 
 export type Project = {
   slug: string;
   title: string;
+  group: ProjectGroupId;
   role: string;
-  period: string;
-  stack: string[];
+  roleDetail?: string;
+  period?: string;
+  client?: string;
+  summary: string;
   problem: string;
-  outcome: string;
+  outcome?: string;
+  keyStack: string[];
+  stack: string[];
+  scope?: string[];
+  features?: string[];
   links: ProjectLink[];
   images: ProjectImage[];
   nda: boolean;
@@ -27,15 +39,26 @@ export type Project = {
 export type ProfileCta = {
   href: string;
   label: string;
+  kind: "primary" | "secondary" | "ghost";
+};
+
+export type ProfileLink = {
+  href: string;
+  label: string;
 };
 
 export type Profile = {
   name: string;
+  givenName: string;
+  familyName: string;
   role: string;
   pitch: string;
+  location: string;
   email: string;
   availability: string;
   releaseLine: string;
+  linkedin: ProfileLink;
+  github: ProfileLink;
   photo: {
     src: string;
     alt: string;
@@ -49,12 +72,16 @@ export type Profile = {
   ctas: ProfileCta[];
 };
 
+export type ExperienceStatus = "running" | "passed";
+
 export type Experience = {
   org: string;
   role: string;
-  period: string;
+  period?: string;
   summary: string;
   nda: boolean;
+  job: string;
+  status: ExperienceStatus;
 };
 
 export type Activity = {
@@ -65,4 +92,18 @@ export type Activity = {
 export type SkillGroup = {
   category: string;
   items: string[];
+};
+
+export type Education = {
+  school: string;
+  degree: string;
+  honors: string;
+  gpa: string;
+};
+
+export type ProjectGroup = {
+  id: ProjectGroupId;
+  title: string;
+  compact: boolean;
+  projects: Project[];
 };

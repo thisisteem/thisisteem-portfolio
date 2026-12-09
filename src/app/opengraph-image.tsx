@@ -24,15 +24,88 @@ export default function OpenGraphImage() {
         justifyContent: "center",
         background: "#070d1a",
         color: "#e8eef8",
-        padding: 80,
+        padding: 72,
+        position: "relative",
       }}
     >
-      <div style={{ fontSize: 56, fontWeight: 700 }}>{profile.name}</div>
-      <div style={{ fontSize: 28, color: "#3ec8ff", marginTop: 16 }}>
-        {profile.role}
-      </div>
-      <div style={{ fontSize: 22, color: "#a8b4c8", marginTop: 24 }}>
-        {profile.pitch}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          backgroundImage:
+            "linear-gradient(#243049 1px, transparent 1px), linear-gradient(90deg, #243049 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+          opacity: 0.35,
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          position: "relative",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            fontFamily: "monospace",
+            fontSize: 22,
+            color: "#3ec8ff",
+            marginBottom: 20,
+          }}
+        >
+          hot reload · {profile.releaseLine}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignSelf: "flex-start",
+            outline: "2px solid #3ec8ff",
+            boxShadow: "inset 0 0 0 6px rgba(201,180,74,0.2)",
+            padding: "8px 16px",
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            marginBottom: 12,
+          }}
+        >
+          {profile.givenName}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignSelf: "flex-start",
+            outline: "2px solid #3ec8ff",
+            boxShadow: "inset 0 0 0 6px rgba(201,180,74,0.2)",
+            padding: "8px 16px",
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            marginBottom: 20,
+          }}
+        >
+          {profile.familyName}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 28,
+            color: "#3ec8ff",
+            marginBottom: 12,
+          }}
+        >
+          {profile.role}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 22,
+            color: "#a8b4c8",
+          }}
+        >
+          {profile.availability}
+        </div>
       </div>
     </div>,
     size,
