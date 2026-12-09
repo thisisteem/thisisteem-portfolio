@@ -8,6 +8,7 @@ export function Hero({ profile }: { profile: Profile }) {
     <section
       id="hero"
       data-hero=""
+      data-hero-phase="0"
       data-journey="hero"
       aria-labelledby="hero-heading"
       className="py-16 md:py-24"
@@ -25,6 +26,7 @@ export function Hero({ profile }: { profile: Profile }) {
               height={profile.photo.height}
               priority
               decoding="async"
+              sizes="(min-width: 768px) 192px, 160px"
               className="size-40 object-cover md:size-48"
             />
           </div>
@@ -45,7 +47,7 @@ export function Hero({ profile }: { profile: Profile }) {
                 </span>
               </span>
             </h1>
-            <p className="hero-widget mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
               {profile.pitch}
             </p>
             <p className="hero-widget mt-4 w-fit font-mono text-sm text-muted">

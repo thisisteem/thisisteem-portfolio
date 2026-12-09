@@ -26,7 +26,7 @@ export default function ResumePage() {
   const groups = getProjectGroups();
 
   return (
-    <main id="main" className="print-page py-12 md:py-16">
+    <main id="main" tabIndex={-1} className="print-page py-12 md:py-16">
       <Container className="max-w-3xl">
         <p className="no-print font-mono text-xs text-accent">
           resume.quick_view

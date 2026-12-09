@@ -34,9 +34,9 @@ export function ProjectCard({
             />
           ) : null}
           <div className="min-w-0">
-            <h3 className="font-display text-base font-semibold text-ink">
+            <h4 className="font-display text-base font-semibold text-ink">
               {project.title}
-            </h3>
+            </h4>
             <p className="mt-1 font-mono text-xs leading-5 text-muted">
               {project.role}
             </p>
@@ -61,9 +61,9 @@ export function ProjectCard({
             <Screenshot image={cover} title={project.title} />
           </div>
         ) : null}
-        <h3 className="font-display text-xl font-semibold text-ink">
+        <h4 className="font-display text-xl font-semibold text-ink">
           {project.title}
-        </h3>
+        </h4>
         <p className="mt-2 font-mono text-xs leading-5 text-muted">{line}</p>
         {project.period ? (
           <p className="mt-2 font-mono text-xs text-muted">{project.period}</p>

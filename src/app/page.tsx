@@ -8,7 +8,7 @@ import { Skills } from "@/components/sections/Skills";
 import { StaFriends } from "@/components/sections/StaFriends";
 import { CaseStudyDialog } from "@/features/case-study/CaseStudyDialog";
 import { EggLayer } from "@/features/easter-eggs/EggLayer";
-import { MotionLayer } from "@/features/motion/MotionLayer";
+import { MotionRoot } from "@/features/motion/MotionRoot";
 import {
   getActivities,
   getEducation,
@@ -32,7 +32,7 @@ export default function Home() {
   const education = getEducation();
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <Hero profile={profile} />
       <Projects groups={groups} />
       <StaFriends project={featuredStory.project} steps={featuredStory.steps} />
@@ -42,7 +42,7 @@ export default function Home() {
       <Activities activities={activities} />
       <Contact profile={profile} />
       <CaseStudyDialog projects={projects} />
-      <MotionLayer />
+      <MotionRoot />
       <EggLayer facts={getEggFacts()} />
     </main>
   );

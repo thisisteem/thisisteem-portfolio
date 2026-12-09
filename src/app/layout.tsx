@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/ui/Header";
@@ -14,10 +14,16 @@ const sora = Sora({
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   variable: "--font-ibm-plex-mono",
   display: "swap",
+  preload: false,
 });
+
+export const viewport: Viewport = {
+  themeColor: "#070d1a",
+  viewportFit: "cover",
+};
 
 const profile = getProfile();
 const education = getEducation();
@@ -68,7 +74,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
-      <body className="min-h-screen bg-navy font-display text-ink antialiased">
+      <body className="min-h-dvh bg-navy font-display text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -77,12 +83,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <style>{`
             .hero-skip, .status-strip, .cursor-root, .egg-term, .egg-toasts, .egg-bug, .egg-hud, .egg-hud-menu { display: none !important; }
             main > section.is-pending { transform: none !important; }
+            [data-hero][data-hero-phase] .hero-name-a,
+            [data-hero][data-hero-phase] .hero-name-b { transform: none !important; }
+            [data-hero][data-hero-phase] .hero-widget { outline: none !important; box-shadow: none !important; }
           `}</style>
         </noscript>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-navy-raised focus:px-4 focus:py-2 focus:text-accent"
-        >
+        <a href="#main" className="skip-link">
           Skip to content
         </a>
         <Header name={profile.name} />

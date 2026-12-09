@@ -145,7 +145,8 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="case-study-title"
+      aria-label="Case study"
+      aria-labelledby={project ? "case-study-title" : undefined}
       aria-modal="true"
       tabIndex={-1}
       className="case-dialog no-print"

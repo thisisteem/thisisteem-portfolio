@@ -26,6 +26,15 @@ export function Screenshot({
     !isPhone && !compact && !detail && "max-h-80 object-contain bg-navy-mid",
     !isPhone && detail && "h-auto object-contain",
   );
+  const sizes = compact
+    ? isPhone
+      ? "88px"
+      : "160px"
+    : isPhone
+      ? "(min-width: 768px) 160px, 140px"
+      : detail
+        ? "(min-width: 640px) 220px, 50vw"
+        : "(min-width: 768px) 420px, calc(100vw - 2rem)";
 
   return (
     <figure className={clsx("min-w-0", className)}>
@@ -37,7 +46,9 @@ export function Screenshot({
           height={image.height}
           priority={priority}
           loading={priority ? undefined : "lazy"}
+          fetchPriority={priority ? "high" : "low"}
           decoding="async"
+          sizes={sizes}
           className={frameClass}
         />
       </DeviceFrame>

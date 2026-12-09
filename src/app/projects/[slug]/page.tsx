@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   }
 
   return (
-    <main id="main" className="py-12 md:py-16">
+    <main id="main" tabIndex={-1} className="py-12 md:py-16">
       <Container className="max-w-3xl">
         <ButtonLink href="/#projects" variant="ghost">
           All work

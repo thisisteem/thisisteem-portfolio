@@ -20,6 +20,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "node_modules/**",
     ".cursor/**",
+    "e2e/**",
+    "playwright.config.ts",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

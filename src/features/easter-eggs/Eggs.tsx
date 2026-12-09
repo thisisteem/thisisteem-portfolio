@@ -278,7 +278,11 @@ export function Eggs({
         ? createPortal(
             save.extras ? (
               <details className="egg-hud-menu">
-                <summary className="tap egg-hud-summary" aria-live="polite">
+                <summary
+                  className="tap egg-hud-summary"
+                  aria-live="polite"
+                  aria-label={`Bugs found, ${save.bugs.length} of ${BUGS.length}`}
+                >
                   bugs {save.bugs.length}/{BUGS.length}
                 </summary>
                 <div className="egg-hud-panel">
