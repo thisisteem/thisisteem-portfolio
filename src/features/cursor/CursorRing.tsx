@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type RingMode = "default" | "view" | "phone" | "hidden";
+type RingMode = "default" | "view" | "phone" | "bug" | "hidden";
 
 const FINE_MQ = "(hover: hover) and (pointer: fine)";
 const REDUCE_MQ = "(prefers-reduced-motion: reduce)";
@@ -16,6 +16,9 @@ function modeFromTarget(node: EventTarget | null): RingMode {
   if (node.closest(HIDE_SELECTOR)) {
     return "hidden";
   }
+  if (node.closest("[data-bug]")) {
+    return "bug";
+  }
   if (node.closest("[data-case-study]")) {
     return "view";
   }
@@ -25,9 +28,22 @@ function modeFromTarget(node: EventTarget | null): RingMode {
   return "default";
 }
 
+function inspectSize(node: EventTarget | null) {
+  if (!(node instanceof Element)) {
+    return null;
+  }
+  if (!document.documentElement.hasAttribute("data-debug-paint")) {
+    return null;
+  }
+  const rect = node.getBoundingClientRect();
+  return { w: Math.round(rect.width), h: Math.round(rect.height) };
+}
+
 export function CursorRing() {
   const ringRef = useRef<HTMLDivElement>(null);
+  const inspectRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<RingMode>("default");
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [ripples, setRipples] = useState<
     { id: number; x: number; y: number }[]
   >([]);
@@ -36,12 +52,15 @@ export function CursorRing() {
     const fine = window.matchMedia(FINE_MQ);
     const reduce = window.matchMedia(REDUCE_MQ);
     const ring = ringRef.current;
+    const inspect = inspectRef.current;
     if (!ring || !fine.matches || reduce.matches) {
       return;
     }
 
     let visible = false;
     let current: RingMode = "default";
+    let lastW = -1;
+    let lastH = -1;
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") {
         return;
@@ -50,11 +69,23 @@ export function CursorRing() {
         visible = true;
         ring.classList.add("is-on");
       }
-      ring.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+      const pos = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+      ring.style.transform = `${pos} translate(-50%, -50%)`;
+      if (inspect) {
+        inspect.style.transform = `${pos} translate(12px, 12px)`;
+      }
       const next = modeFromTarget(event.target);
       if (next !== current) {
         current = next;
         setMode(next);
+      }
+      const nextSize = inspectSize(event.target);
+      const w = nextSize?.w ?? -1;
+      const h = nextSize?.h ?? -1;
+      if (w !== lastW || h !== lastH) {
+        lastW = w;
+        lastH = h;
+        setSize(nextSize);
       }
     };
 
@@ -66,8 +97,8 @@ export function CursorRing() {
         return;
       }
       const id = event.timeStamp;
-      setRipples((current) => [
-        ...current.slice(-4),
+      setRipples((currentRipples) => [
+        ...currentRipples.slice(-4),
         { id, x: event.clientX, y: event.clientY },
       ]);
     };
@@ -90,6 +121,13 @@ export function CursorRing() {
       >
         {mode === "view" ? "View" : null}
         {mode === "phone" ? "← →" : null}
+      </div>
+      <div
+        ref={inspectRef}
+        className="cursor-inspect"
+        hidden={!size || mode === "hidden"}
+      >
+        {size ? `${size.w}×${size.h}` : null}
       </div>
       {ripples.map((ripple) => (
         <span

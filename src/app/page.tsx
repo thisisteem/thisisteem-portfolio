@@ -7,10 +7,12 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { StaFriends } from "@/components/sections/StaFriends";
 import { CaseStudyDialog } from "@/features/case-study/CaseStudyDialog";
+import { EggLayer } from "@/features/easter-eggs/EggLayer";
 import { MotionLayer } from "@/features/motion/MotionLayer";
 import {
   getActivities,
   getEducation,
+  getEggFacts,
   getExperience,
   getProfile,
   getProjectGroups,
@@ -41,6 +43,7 @@ export default function Home() {
       <Contact profile={profile} />
       <CaseStudyDialog projects={projects} />
       <MotionLayer />
+      <EggLayer facts={getEggFacts()} />
     </main>
   );
 }

@@ -32,17 +32,18 @@ export function Header({ name }: { name: string }) {
   return (
     <header className="no-print relative z-30 border-b border-line bg-navy">
       <Container>
-        <div className="flex h-14 items-center justify-between gap-4">
+        <div className="relative flex h-14 items-center gap-4">
           <Link
             href="/"
             className="tap inline-flex max-w-[70%] items-center font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
           >
             {name}
           </Link>
-          <nav aria-label="Primary" className="hidden md:block">
+          <span id="egg-slot" hidden />
+          <nav aria-label="Primary" className="ml-auto hidden md:block">
             <NavLinks />
           </nav>
-          <details className="group relative md:hidden">
+          <details className="group relative ml-auto md:hidden">
             <summary className="tap inline-flex cursor-pointer items-center justify-center border border-line px-3 text-ink hover:border-accent hover:text-accent">
               <Menu className="size-5 group-open:hidden" aria-hidden="true" />
               <X
