@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import { IBM_Plex_Mono, Sora } from "next/font/google";
+import type { ReactNode } from "react";
+import { Header } from "@/components/ui/Header";
+import { getProfile } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
+import "./globals.css";
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
+
+const profile = getProfile();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${profile.name} — ${profile.role}`,
+    template: `%s — ${profile.name}`,
+  },
+  description: profile.pitch,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: `${profile.name} — ${profile.role}`,
+    description: profile.pitch,
+    url: SITE_URL,
+    siteName: profile.name,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${profile.name} — ${profile.role}`,
+    description: profile.pitch,
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  email: profile.email,
+  url: SITE_URL,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-screen bg-navy font-mono text-ink antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-navy-raised focus:px-4 focus:py-2 focus:text-accent"
+        >
+          Skip to content
+        </a>
+        <Header name={profile.name} />
+        {children}
+      </body>
+    </html>
+  );
+}
