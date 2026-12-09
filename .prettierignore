@@ -1,0 +1,12 @@
+.next
+out
+build
+node_modules
+pnpm-lock.yaml
+public
+.cursor
+docs
+*.webp
+*.jpg
+*.pdf
+*.png
