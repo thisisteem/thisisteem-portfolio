@@ -20,6 +20,7 @@ import {
   type BugId,
   type EggSave,
 } from "@/features/easter-eggs/storage";
+import { eggGlobalKeysBlocked } from "@/features/easter-eggs/shortcuts";
 
 const KONAMI = [
   "ArrowUp",
@@ -37,13 +38,6 @@ const KONAMI = [
 const TOAST_MS = 3200;
 
 type Toast = { key: number; id: AchievementId };
-
-function isTypingTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    Boolean(target.closest("input, textarea, select, [contenteditable='true']"))
-  );
-}
 
 export function Eggs({
   facts,
@@ -68,6 +62,10 @@ export function Eggs({
     setSave(next);
   }, []);
 
+  const dismissToast = useCallback((key: number) => {
+    setToasts((current) => current.filter((toast) => toast.key !== key));
+  }, []);
+
   const unlock = useCallback(
     (id: AchievementId) => {
       if (saveRef.current.unlocked.includes(id)) {
@@ -81,10 +79,10 @@ export function Eggs({
       const key = toastKey.current;
       setToasts((current) => [...current, { key, id }]);
       window.setTimeout(() => {
-        setToasts((current) => current.filter((toast) => toast.key !== key));
+        dismissToast(key);
       }, TOAST_MS);
     },
-    [commit],
+    [commit, dismissToast],
   );
 
   const squash = useCallback(
@@ -184,30 +182,27 @@ export function Eggs({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) {
+      if (eggGlobalKeysBlocked(event)) {
         return;
       }
       if (event.key === "`" || event.key === "~") {
         if (event.repeat) {
           return;
         }
-        event.preventDefault();
         if (!saveRef.current.extras) {
           return;
         }
+        event.preventDefault();
         setTermOpen((open) => !open);
         return;
       }
-      if (!saveRef.current.extras || isTypingTarget(event.target)) {
+      if (!saveRef.current.extras) {
         return;
       }
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       const next = [...konami.current, key];
       const expected = KONAMI.slice(0, next.length);
       if (next.every((item, index) => item === expected[index])) {
-        if (konami.current.length > 0 && key.startsWith("Arrow")) {
-          event.preventDefault();
-        }
         konami.current = next;
         if (next.length === KONAMI.length) {
           konami.current = [];
@@ -339,9 +334,19 @@ export function Eggs({
           aria-relevant="additions"
         >
           {toasts.map((toast) => (
-            <li key={toast.key} className="egg-toast">
-              <p className="egg-toast-title">{ACHIEVEMENTS[toast.id].title}</p>
-              <p>{ACHIEVEMENTS[toast.id].body}</p>
+            <li key={toast.key}>
+              <button
+                type="button"
+                className="egg-toast tap"
+                onClick={() => dismissToast(toast.key)}
+              >
+                <span className="egg-toast-title">
+                  {ACHIEVEMENTS[toast.id].title}
+                </span>
+                <span className="egg-toast-body">
+                  {ACHIEVEMENTS[toast.id].body}
+                </span>
+              </button>
             </li>
           ))}
         </ul>

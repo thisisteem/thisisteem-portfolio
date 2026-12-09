@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 import type { EggFacts } from "@/content/types";
+import { eggGlobalKeysBlocked } from "@/features/easter-eggs/shortcuts";
 
 type EggsProps = {
   facts: EggFacts;
@@ -23,7 +24,10 @@ export function EggLayer({ facts }: { facts: EggFacts }) {
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "`" || event.key === "~") {
+      if (
+        !eggGlobalKeysBlocked(event) &&
+        (event.key === "`" || event.key === "~")
+      ) {
         setStartTerminal(true);
       }
       load();
