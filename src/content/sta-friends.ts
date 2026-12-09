@@ -24,7 +24,7 @@ export const staFriendsSteps: StaFriendsStepSource[] = [
   {
     id: "features",
     title: "Core features",
-    body: "Realtime rubber prices, delivery booking and status, quotations and offers history, chat, push notifications, and biometric or PIN security.",
+    body: "Rubber trading, delivery tracking with QR codes, coin rewards, OTP and social login, biometric and PIN security, real-time chat, push notifications, Google Maps polygons, and weather forecasts.",
     imageIndex: 2,
     showStoreLinks: false,
   },
