@@ -27,7 +27,6 @@ Facts not in `docs/facts.md`, so they stay out of the site:
 
 - Riverpod as a skill or `flutter doctor` line (wireframe only).
 - React as a named skill (Next.js is listed; React is not).
-- A confirmed “realtime prices” product claim in STA body copy (chapter *title* comes from the wireframe; body stays on facts).
 - Per-project dates (facts: unknown — keep hidden).
 - Whether CP Match may be described as “present” rather than through Dec 2026.
 
@@ -122,3 +121,4 @@ Nothing **Missing**. One **Partial**:
 - First project morph target is LightRemit (first Work card with a screen; CP Match is NDA).
 - Extra Education/Activities home sections folded: education into the University pipeline stage; activities as a compact block after the pipeline (not a 7th strip step).
 - Status strip shows on mobile with reserved bottom padding (`pointer-events: none`).
+- STA chapter 1 title: wireframe said “Trading & realtime prices”; first chapter is **Trading & rubber prices** in `src/content/sta-friends.ts` (facts cover rubber price updates, not “realtime”).

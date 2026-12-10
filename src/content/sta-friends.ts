@@ -9,7 +9,7 @@ type StaFriendsStepSource = {
 export const staFriendsSteps: StaFriendsStepSource[] = [
   {
     id: "trading",
-    title: "Trading & realtime prices",
+    title: "Trading & rubber prices",
     body: "Rubber trading platform for Sri Trang Agro-Industry PCL. Store promo screens cover rubber price updates and selling.",
     imageIndex: 3,
     showStoreLinks: false,
