@@ -234,7 +234,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sta-backoffice",
-    title: "STA Back office",
+    title: "STA Back Office",
     group: "work",
     role: "Frontend technical lead",
     client: "Sri Trang Agro-Industry PCL",
@@ -395,7 +395,7 @@ export const projects: Project[] = [
     slug: "tasana",
     title: "TASANA",
     group: "internship",
-    role: "Internship (AI9) — fullstack",
+    role: "Internship (AI9) — full-stack",
     summary: "Web app for timed video subtitles.",
     problem:
       "Team internship at AI9. Web app for creating, searching, and editing timed video subtitles.",
@@ -419,7 +419,7 @@ export const projects: Project[] = [
     title: "Virtual Run KKU",
     group: "university",
     role: "University project — design and development",
-    summary: "Virtual run mobile app.",
+    summary: "Virtual Run mobile app.",
     problem:
       "University team of 1–2. Virtual Run KKU mobile app: sign-in, stats, run history, and activities. Design and development.",
     keyStack: ["Flutter", "Dart", "Firebase", "Figma"],

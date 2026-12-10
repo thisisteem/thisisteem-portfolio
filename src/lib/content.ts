@@ -126,7 +126,7 @@ export function getPipelineLogs(role: Experience): string[] {
       ];
     case "Hugeman Consultant":
       return [
-        "✓ LightRemit, STA Friends, STA Back office, Skyller Platforms",
+        "✓ LightRemit, STA Friends, STA Back Office, Skyller Platforms",
         "✓ lead STA Friends frontend: sprint planning, code review, mentoring",
       ];
     case "CP Match":

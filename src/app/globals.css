@@ -185,6 +185,23 @@ main {
   }
 }
 
+.page-top-surface {
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .page-top-surface {
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .page-top-surface {
+    margin-inline: -2.5rem;
+    padding-inline: 2.5rem;
+  }
+}
+
 .section-surface {
   box-sizing: border-box;
   overflow: visible;
@@ -274,10 +291,30 @@ header.site-header {
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
   .header-nav a {
     white-space: nowrap;
   }
+}
+
+header.site-header {
+  position: relative;
+}
+
+.header-menu {
+  position: static;
+}
+
+.header-menu-panel {
+  position: absolute;
+  z-index: 40;
+  top: 100%;
+  right: 0;
+  left: 0;
+  width: 100%;
+  margin-top: 0;
+  border-top: 0;
+  box-sizing: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1039,7 +1076,17 @@ html.js
   content: "running";
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  #experience .section-surface {
+    padding-inline: 1.25rem;
+  }
+
+  .pipeline-stage {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 900px) {
   .pipeline {
     flex-direction: row;
     align-items: stretch;
@@ -1048,6 +1095,7 @@ html.js
 
   .pipeline-stage {
     flex: 1;
+    min-width: 0;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
@@ -1222,11 +1270,20 @@ main > section.is-in .skills-group:nth-child(3) {
 /* --- v0.4 motion --- */
 
 ::view-transition-old(root) {
-  animation: none;
+  animation: vt-old-fade 350ms ease-out both;
 }
 
 ::view-transition-new(root) {
   animation: vt-wipe 350ms ease-out both;
+}
+
+@keyframes vt-old-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes vt-wipe {
@@ -1257,13 +1314,7 @@ main > section.is-in .skills-group:nth-child(3) {
 }
 
 .site-brand {
-  max-width: min(calc(100% - 7rem), 14rem);
-}
-
-@media (min-width: 768px) {
-  .site-brand {
-    max-width: none;
-  }
+  flex-shrink: 0;
 }
 
 .view-switch {
@@ -1509,12 +1560,6 @@ main > section.is-in .skills-group:nth-child(3) {
     transparent 0 6px,
     rgb(201 180 74 / 0.11) 6px 7px
   );
-}
-
-[data-hero-phase="boot"] .widget-name,
-[data-hero-phase="paint"] .widget-name,
-[data-hero-phase="diff"] .widget-name {
-  padding: 4px 8px;
 }
 
 [data-hero-phase="boot"] .hero-widget[data-widget]:not(.hero-copy-col)::before,
@@ -2831,6 +2876,14 @@ html.js
 
 .pipeline-role-card {
   background: var(--color-card);
+}
+
+.pipeline-role-card h3,
+.pipeline-role-card p,
+.pipeline-summary {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 .project-card {

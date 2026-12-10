@@ -61,7 +61,7 @@ export function DeviceFrame({
           <span className="size-1.5 rounded-full bg-line" />
           <span className="size-1.5 rounded-full bg-line" />
           {title && !compact ? (
-            <span className="ml-2 truncate font-mono text-xs text-muted">
+            <span className="ml-2 font-mono text-[0.625rem] leading-tight text-muted min-[390px]:text-[0.6875rem] sm:text-xs">
               {title}
             </span>
           ) : null}

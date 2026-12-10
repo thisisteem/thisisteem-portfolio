@@ -17,9 +17,9 @@ export default function NotFound() {
   const profile = getProfile();
 
   return (
-    <main id="main" tabIndex={-1} className="py-16 md:py-24">
+    <main id="main" tabIndex={-1} className="py-12 md:pt-6 md:pb-24">
       <Container className="max-w-xl">
-        <Surface>
+        <Surface className="page-top-surface">
           <p className="font-mono text-xs text-accent">error.404</p>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-ink md:text-5xl">
             Page not found
