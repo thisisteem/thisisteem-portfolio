@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import { Teaser } from "@/components/ui/Teaser";
 import { FlutterCounter } from "@/features/motion/FlutterCounter";
+import { HERO_PHASE_SYNC_SCRIPT } from "@/lib/hero-critical-css";
 
 function NameLetters({
   text,
@@ -34,6 +35,7 @@ export function Hero({ profile }: { profile: Profile }) {
       id="hero"
       data-hero=""
       data-hero-phase="boot"
+      suppressHydrationWarning
       data-journey="hero"
       data-widget="Scaffold"
       data-widget-path="Scaffold"
@@ -144,6 +146,7 @@ export function Hero({ profile }: { profile: Profile }) {
         <FlutterCounter />
         <Teaser label="STA Friends" title="STA Friends" />
       </Container>
+      <script dangerouslySetInnerHTML={{ __html: HERO_PHASE_SYNC_SCRIPT }} />
     </section>
   );
 }

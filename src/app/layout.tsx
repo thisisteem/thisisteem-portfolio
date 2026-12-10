@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/ui/Header";
 import { getEducation, getProfile } from "@/lib/content";
+import { HERO_CRITICAL_CSS, HERO_DOC_BOOT_SCRIPT } from "@/lib/hero-critical-css";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -75,11 +76,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-dvh bg-navy font-display text-ink antialiased">
-        <style
-          dangerouslySetInnerHTML={{
-            __html: `html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="diff"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="wave"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="reloaded"] .hero-run-log{opacity:1}html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .hero-widget,html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .widget-name,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .hero-widget,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .widget-name{outline:1px solid #3ec8ff;outline-offset:2px;box-shadow:inset 0 0 0 3px rgb(201 180 74 / 0.22)}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: HERO_DOC_BOOT_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: HERO_CRITICAL_CSS }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -103,11 +101,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <Header name={profile.name} />
         {children}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=matchMedia("(prefers-reduced-motion: reduce)").matches;var skip=sessionStorage.getItem("hero-intro-skip")==="1";var hash=location.hash!=="";var doc=document.documentElement;if(m||skip||hash)doc.setAttribute("data-reduced-motion","");var hero=document.querySelector("[data-hero]");if(!hero)return;if(m||skip||hash){hero.setAttribute("data-hero-phase","idle");}else{hero.setAttribute("data-hero-phase","boot");}}catch(e){}})();`,
-          }}
-        />
       </body>
     </html>
   );

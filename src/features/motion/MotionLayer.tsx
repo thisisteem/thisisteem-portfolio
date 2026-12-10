@@ -30,7 +30,10 @@ import {
   playReloadWave,
   sectionInView,
 } from "@/features/motion/reload-wave";
-import { writeHeroIntroSkip } from "@/features/motion/storage";
+import {
+  readHeroIntroSkip,
+  writeHeroIntroSkip,
+} from "@/features/motion/storage";
 
 const STA_SECTION_ID = "sta-friends-case-study";
 const SEAM_MS = 900;
@@ -166,6 +169,9 @@ export function MotionLayer() {
     if (document.documentElement.hasAttribute("data-reduced-motion")) {
       return true;
     }
+    if (readHeroIntroSkip()) {
+      return true;
+    }
     const phase = document
       .querySelector<HTMLElement>("[data-hero]")
       ?.getAttribute("data-hero-phase");
@@ -258,11 +264,9 @@ export function MotionLayer() {
           if (step.phase === "wave") {
             void playReloadWave(hero, { axis, source: "hero" });
           }
-          if (step.phase === "reloaded") {
+          if (step.phase === "reloaded" || step.phase === "idle") {
             setIntroDone(true);
-          }
-          if (step.phase === "idle") {
-            setIntroDone(true);
+            writeHeroIntroSkip();
           }
         }, step.at),
       );
@@ -280,6 +284,12 @@ export function MotionLayer() {
       if (hero) {
         setHeroPhase(hero, "idle");
       }
+      return;
+    }
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
+    if (hero && readHeroIntroSkip()) {
+      setHeroPhase(hero, "idle");
+      window.setTimeout(() => setIntroDone(true), 0);
       return;
     }
     runIntro();
@@ -434,6 +444,71 @@ export function MotionLayer() {
     nodes.forEach((node) => journeyIo.observe(node));
     return () => journeyIo.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!showRunPill || !strip) {
+      return;
+    }
+    const pill = document.querySelector<HTMLElement>(".run-pill");
+    if (!pill) {
+      return;
+    }
+  const blockSelector =
+      "main .project-card, main .skills-group, main .pipeline-stage, main .sta-phone-wrap, main .btn, main a.tap, main button.tap";
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = pill.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        pill.removeAttribute("data-occluded");
+        return;
+      }
+      const points = [
+        [rect.left + rect.width * 0.5, rect.top + rect.height * 0.5],
+        [rect.left + 4, rect.bottom - 4],
+        [rect.right - 4, rect.bottom - 4],
+      ] as const;
+      let occluded = false;
+      for (const [x, y] of points) {
+        const stack = document.elementsFromPoint(x, y);
+        for (const el of stack) {
+          if (el === pill || pill.contains(el)) {
+            break;
+          }
+          if (
+            el instanceof HTMLElement &&
+            (el.matches(blockSelector) || el.closest(blockSelector))
+          ) {
+            occluded = true;
+            break;
+          }
+        }
+        if (occluded) {
+          break;
+        }
+      }
+      if (occluded) {
+        pill.setAttribute("data-occluded", "");
+      } else {
+        pill.removeAttribute("data-occluded");
+      }
+    };
+    const schedule = () => {
+      if (frame) {
+        return;
+      }
+      frame = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      pill.removeAttribute("data-occluded");
+    };
+  }, [showRunPill, strip]);
 
   useEffect(() => {
     const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");

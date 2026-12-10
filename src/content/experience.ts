@@ -26,7 +26,7 @@ export const experience: Experience[] = [
     role: "Mobile and frontend developer",
     stage: "Freelance",
     summary:
-      "Team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
+      "Freelance, with one other developer: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
     nda: false,
     job: "mobile-frontend",
     status: "passed",

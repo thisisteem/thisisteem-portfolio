@@ -14,9 +14,12 @@ import { StaPhoneFrame } from "@/features/sta-friends/StaPhoneFrame";
 import { StaPlatformContext } from "@/features/sta-friends/platform-context";
 import {
   STA_PLATFORM_LABEL,
+  STA_PLATFORM_STACK_LABEL,
   STA_PLATFORMS,
   type StaPlatform,
 } from "@/features/sta-friends/platforms";
+
+const STA_DOWNLOADS_LABEL = "100K+ downloads";
 
 const DESKTOP_MQ = "(min-width: 1024px)";
 const REDUCE_MQ = "(prefers-reduced-motion: reduce)";
@@ -44,8 +47,6 @@ export function StaFriendsStory({
   const [platform, setPlatform] = useState<StaPlatform>("ios");
   const [hotSwap, setHotSwap] = useState(false);
   const [Frame, setFrame] = useState<ComponentType<FrameProps> | null>(null);
-  const [countLabel, setCountLabel] = useState("100K+ downloads");
-
   useEffect(() => {
     const root = rootRef.current;
     if (!root) {
@@ -62,40 +63,6 @@ export function StaFriendsStory({
         io.disconnect();
       },
       { rootMargin: "200px" },
-    );
-    io.observe(root);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) {
-      return;
-    }
-    if (window.matchMedia(REDUCE_MQ).matches) {
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) {
-          return;
-        }
-        io.disconnect();
-        setCountLabel("0 downloads");
-        const started = performance.now();
-        const duration = 900;
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - started) / duration);
-          const eased = 1 - (1 - t) * (1 - t);
-          const value = Math.round(eased * 100);
-          setCountLabel(t >= 1 ? "100K+ downloads" : `${value}K+ downloads`);
-          if (t < 1) {
-            window.requestAnimationFrame(tick);
-          }
-        };
-        window.requestAnimationFrame(tick);
-      },
-      { threshold: 0.35 },
     );
     io.observe(root);
     return () => io.disconnect();
@@ -335,22 +302,27 @@ export function StaFriendsStory({
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <div className="sta-rail">
           <div className="sta-sticky">
-            <div
-              className="sta-platforms"
-              role="group"
-              aria-label="Platform preview"
-            >
-              {STA_PLATFORMS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="sta-platform-btn tap"
-                  aria-pressed={platform === item}
-                  onClick={() => setPlatform(item)}
-                >
-                  {STA_PLATFORM_LABEL[item]}
-                </button>
-              ))}
+            <div className="sta-platform-row">
+              <div
+                className="sta-platforms"
+                role="group"
+                aria-label="Platform preview"
+              >
+                {STA_PLATFORMS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="sta-platform-btn tap"
+                    aria-pressed={platform === item}
+                    onClick={() => setPlatform(item)}
+                  >
+                    {STA_PLATFORM_LABEL[item]}
+                  </button>
+                ))}
+              </div>
+              <p className="sta-platform-stack font-mono text-xs text-muted">
+                {STA_PLATFORM_STACK_LABEL}
+              </p>
             </div>
             <p className="sta-platform-kicker font-mono text-xs text-muted">
               Mobile and web app with single code base
@@ -370,14 +342,14 @@ export function StaFriendsStory({
                   tilt
                   downloads={Boolean(downloadsLabel)}
                   platform={platform}
-                  downloadsValue={countLabel}
+                  downloadsValue={STA_DOWNLOADS_LABEL}
                 >
                   {screen}
                 </StaPhoneFrame>
               )}
               {Frame ? (
                 <p className="sta-downloads sta-downloads--outside">
-                  <span className="sta-downloads-num">{countLabel}</span>
+                  <span className="sta-downloads-num">{STA_DOWNLOADS_LABEL}</span>
                   <span className="sta-downloads-sub">on Google Play</span>
                 </p>
               ) : null}

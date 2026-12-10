@@ -520,6 +520,24 @@ body:has(.case-dialog[open]) {
   color: var(--color-ink);
 }
 
+@media (max-width: 767px) {
+  .section-teaser-title {
+    display: none;
+  }
+}
+
+.sta-platform-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+}
+
+.sta-platform-stack {
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
 .sta-downloads {
   position: absolute;
   top: 16%;
@@ -1072,16 +1090,77 @@ main > section.is-in .skills-group:nth-child(3) {
   padding: 4px 8px;
 }
 
+[data-hero-phase="boot"] .hero-widget::after,
 [data-hero-phase="paint"] .hero-widget::after,
 [data-hero-phase="diff"] .hero-widget::after,
+[data-hero-phase="wave"] .hero-widget::after,
+[data-hero-phase="boot"] .widget-name::after,
 [data-hero-phase="paint"] .widget-name::after,
-[data-hero-phase="diff"] .widget-name::after {
+[data-hero-phase="diff"] .widget-name::after,
+[data-hero-phase="wave"] .widget-name::after {
   content: "";
   position: absolute;
   inset: 0.2em 0.1em;
   z-index: 1;
   pointer-events: none;
   background: color-mix(in srgb, var(--color-line) 72%, transparent);
+}
+
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-photo-col
+  img,
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-copy-col
+  .hero-letter,
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-copy-col
+  p,
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-copy-col
+  .hero-code-card,
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-copy-col
+  a,
+html:not([data-reduced-motion])
+  [data-hero]:is(
+    [data-hero-phase="boot"],
+    [data-hero-phase="paint"],
+    [data-hero-phase="diff"],
+    [data-hero-phase="wave"]
+  ):not([data-hero-replay])
+  .hero-section
+  .flutter-counter {
+  opacity: 0;
 }
 
 .hero-letter {
@@ -1412,6 +1491,12 @@ html[data-reduced-motion] [data-hero][data-hero-phase="reloaded"] {
   font-size: 0.7rem;
   color: var(--color-muted);
   pointer-events: none;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+.run-pill[data-occluded] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 @media (max-width: 767px) {

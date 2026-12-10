@@ -54,7 +54,7 @@ export function StaPhoneFrame({
       {tilt ? <div className="sta-phone-3d">{phone}</div> : phone}
       {downloads ? (
         <p className="sta-downloads sta-downloads--outside">
-          <span className="sta-downloads-num" data-count-up="">
+          <span className="sta-downloads-num">
             {downloadsValue ?? "100K+ downloads"}
           </span>
           <span className="sta-downloads-sub">on Google Play</span>
