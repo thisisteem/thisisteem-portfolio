@@ -474,7 +474,6 @@ export function MotionLayer() {
     const header = pipeline.querySelector<HTMLElement>("[data-pipeline-header]");
     const completeLabel = pipeline.dataset.pipelineCompleteText ?? "";
     const runningLabel = pipeline.dataset.pipelineRunningText ?? "● running";
-    const idleLabel = pipeline.dataset.pipelineIdleText ?? "○ queued";
     if (stages.length === 0) {
       return;
     }
