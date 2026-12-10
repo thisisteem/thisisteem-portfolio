@@ -122,11 +122,11 @@ export function getPipelineLogs(role: Experience): string[] {
     case "VM KKU":
       return [
         "✓ publish VM KKU → App Store, Google Play",
-        "✓ pets, vaccines, vet appointments, real-time vet chat",
+        "✓ pets, vaccines, vet appointments, real\u2011time vet chat",
       ];
     case "Hugeman Consultant":
       return [
-        "✓ LightRemit, STA Friends, STA Back office, Skyller Platforms",
+        "✓ LightRemit, STA Friends, STA Back Office, Skyller Platforms",
         "✓ lead STA Friends frontend: sprint planning, code review, mentoring",
       ];
     case "CP Match":

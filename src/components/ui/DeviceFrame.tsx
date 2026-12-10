@@ -52,19 +52,28 @@ export function DeviceFrame({
       >
         <div
           className={clsx(
-            "flex items-center gap-1.5 border-b border-line",
-            compact ? "px-1.5 py-1" : "px-3 py-2",
+            compact ? "flex items-center gap-1.5 border-b border-line px-1.5 py-1" : "device-browser-chrome",
           )}
           aria-hidden
         >
-          <span className="size-1.5 rounded-full bg-line" />
-          <span className="size-1.5 rounded-full bg-line" />
-          <span className="size-1.5 rounded-full bg-line" />
-          {title && !compact ? (
-            <span className="ml-2 truncate font-mono text-xs text-muted">
-              {title}
-            </span>
-          ) : null}
+          {!compact ? (
+            <>
+              <span className="device-browser-dots" aria-hidden>
+                <span className="size-1.5 rounded-full bg-line" />
+                <span className="size-1.5 rounded-full bg-line" />
+                <span className="size-1.5 rounded-full bg-line" />
+              </span>
+              {title ? (
+                <span className="device-browser-title">{title}</span>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <span className="size-1.5 rounded-full bg-line" />
+              <span className="size-1.5 rounded-full bg-line" />
+              <span className="size-1.5 rounded-full bg-line" />
+            </>
+          )}
         </div>
         <div className="bg-navy-mid">{children}</div>
       </div>

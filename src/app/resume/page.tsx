@@ -31,9 +31,9 @@ export default function ResumePage() {
   const activities = getActivities();
 
   return (
-    <main id="main" tabIndex={-1} className="print-page py-12 md:py-16">
+    <main id="main" tabIndex={-1} className="print-page py-12 md:pt-6 md:pb-16">
       <Container className="max-w-3xl">
-        <Surface>
+        <Surface className="page-top-surface">
           <p className="no-print font-mono text-xs text-accent">
             resume.quick_view
           </p>

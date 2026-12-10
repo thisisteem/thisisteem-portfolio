@@ -13,7 +13,7 @@ export const experience: Experience[] = [
   },
   {
     org: "AI9",
-    role: "Intern, fullstack",
+    role: "Intern, full-stack",
     stage: "Internship",
     summary:
       "TASANA, team internship: web app for creating and editing timed video subtitles.",
@@ -26,7 +26,7 @@ export const experience: Experience[] = [
     role: "Mobile and frontend developer",
     stage: "Freelance",
     summary:
-      "Freelance, with one other developer: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
+      "Freelance, with one other developer: pets, vaccines, vet appointments, and real\u2011time vet chat. Published the app to the App Store and Google Play.",
     nda: false,
     job: "mobile-frontend",
     status: "passed",
@@ -37,7 +37,7 @@ export const experience: Experience[] = [
     period: "Sep 2022 – Jan 2026",
     stage: "Sep 2022 – Jan 2026",
     summary:
-      "LightRemit, STA Friends, STA Back office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
+      "LightRemit, STA Friends, STA Back Office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
     nda: false,
     job: "mobile-developer",
     status: "passed",
