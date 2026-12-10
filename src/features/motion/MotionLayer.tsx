@@ -56,33 +56,65 @@ const JOURNEY = [
 type JourneyStep = (typeof JOURNEY)[number];
 type HeroPhase = "boot" | "paint" | "diff" | "wave" | "reloaded" | "idle";
 
+const LETTER_ANIM_MS = 180;
+const LETTER_STAGGER_MS = 7;
+
 const DESKTOP: { phase: HeroPhase; at: number }[] = [
   { phase: "boot", at: 0 },
-  { phase: "paint", at: 180 },
-  { phase: "diff", at: 520 },
-  { phase: "wave", at: 880 },
-  { phase: "reloaded", at: 1500 },
-  { phase: "idle", at: 1680 },
+  { phase: "paint", at: 120 },
+  { phase: "diff", at: 360 },
+  { phase: "wave", at: 560 },
+  { phase: "reloaded", at: 900 },
+  { phase: "idle", at: 1320 },
 ];
 
 const MOBILE: { phase: HeroPhase; at: number }[] = [
   { phase: "boot", at: 0 },
-  { phase: "paint", at: 160 },
-  { phase: "diff", at: 480 },
-  { phase: "wave", at: 820 },
-  { phase: "reloaded", at: 1500 },
-  { phase: "idle", at: 1680 },
+  { phase: "paint", at: 100 },
+  { phase: "diff", at: 320 },
+  { phase: "wave", at: 500 },
+  { phase: "reloaded", at: 860 },
+  { phase: "idle", at: 1280 },
 ];
 
-function setHeroPhase(hero: HTMLElement, phase: HeroPhase, ms?: number) {
-  hero.dataset.heroPhase = phase;
+function letterFinishMs(hero: HTMLElement) {
+  const count = hero.querySelectorAll(".hero-letter").length;
+  if (count === 0) {
+    return LETTER_ANIM_MS;
+  }
+  return LETTER_ANIM_MS + Math.max(0, count - 1) * LETTER_STAGGER_MS;
+}
+
+function clearHeroDoneLog(hero: HTMLElement) {
+  hero.removeAttribute("data-hero-log-done");
   const msNode = hero.querySelector("[data-reload-ms]");
-  if (phase === "reloaded" && ms !== undefined) {
-    if (msNode) {
-      msNode.textContent = `${Math.max(1, Math.round(ms))}ms`;
-    }
-  } else if (msNode && phase !== "reloaded") {
+  if (msNode) {
     msNode.textContent = "";
+  }
+}
+
+function scheduleHeroDoneLog(hero: HTMLElement) {
+  clearHeroDoneLog(hero);
+  const wait = letterFinishMs(hero);
+  window.setTimeout(() => {
+    if (hero.dataset.heroPhase !== "reloaded" && hero.dataset.heroPhase !== "idle") {
+      return;
+    }
+    const msNode = hero.querySelector("[data-reload-ms]");
+    const elapsed = Math.max(1, Math.round(performance.now()));
+    if (msNode) {
+      msNode.textContent = `${elapsed}ms`;
+    }
+    hero.setAttribute("data-hero-log-done", "");
+  }, wait);
+}
+
+function setHeroPhase(hero: HTMLElement, phase: HeroPhase) {
+  hero.dataset.heroPhase = phase;
+  if (phase === "reloaded") {
+    scheduleHeroDoneLog(hero);
+  } else if (phase !== "idle") {
+    clearHeroDoneLog(hero);
   }
   if (phase === "idle") {
     hero.removeAttribute("data-hero-replay");
@@ -90,6 +122,7 @@ function setHeroPhase(hero: HTMLElement, phase: HeroPhase, ms?: number) {
 }
 
 function resetHeroLog(hero: HTMLElement) {
+  clearHeroDoneLog(hero);
   hero.querySelectorAll<HTMLElement>(".hero-log-line").forEach((line) => {
     line.style.width = "";
     line.style.animation = "none";
@@ -157,7 +190,6 @@ function sizeCards() {
 
 export function MotionLayer() {
   const introTimers = useRef<number[]>([]);
-  const startedAt = useRef(0);
   const allowed = useSyncExternalStore(
     subscribeIntro,
     introAllowed,
@@ -201,8 +233,7 @@ export function MotionLayer() {
     writeHeroIntroSkip();
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     if (hero) {
-      const elapsed = performance.now() - startedAt.current;
-      setHeroPhase(hero, "reloaded", elapsed);
+      setHeroPhase(hero, "reloaded");
       hero.removeAttribute("data-hero-replay");
       window.setTimeout(() => setHeroPhase(hero, "idle"), 420);
     }
@@ -223,7 +254,6 @@ export function MotionLayer() {
     introTimers.current.forEach((id) => window.clearTimeout(id));
     introTimers.current = [];
     window.setTimeout(() => setIntroDone(false), 0);
-    startedAt.current = performance.now();
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     const timeline = replay
       ? mobile
@@ -231,15 +261,15 @@ export function MotionLayer() {
             { phase: "paint" as const, at: 0 },
             { phase: "diff" as const, at: 380 },
             { phase: "wave" as const, at: 680 },
-            { phase: "reloaded" as const, at: 1200 },
-            { phase: "idle" as const, at: 1380 },
+            { phase: "reloaded" as const, at: 980 },
+            { phase: "idle" as const, at: 1200 },
           ]
         : [
             { phase: "paint" as const, at: 0 },
-            { phase: "diff" as const, at: 420 },
-            { phase: "wave" as const, at: 720 },
-            { phase: "reloaded" as const, at: 1200 },
-            { phase: "idle" as const, at: 1380 },
+            { phase: "diff" as const, at: 360 },
+            { phase: "wave" as const, at: 560 },
+            { phase: "reloaded" as const, at: 900 },
+            { phase: "idle" as const, at: 1200 },
           ]
       : mobile
         ? MOBILE
@@ -261,8 +291,7 @@ export function MotionLayer() {
     for (const step of timeline) {
       introTimers.current.push(
         window.setTimeout(() => {
-          const elapsed = performance.now() - startedAt.current;
-          setHeroPhase(hero, step.phase, elapsed);
+          setHeroPhase(hero, step.phase);
           if (step.phase === "wave") {
             void playReloadWave(hero, { axis, source: "hero" });
           }
@@ -679,23 +708,15 @@ export function MotionLayer() {
         ? createPortal(
             <div
               className="run-pill run-pill--docked no-print"
-              aria-hidden="true"
+              title={`${reloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
             >
               <span
                 className="run-pill-dot"
                 data-reloaded={reloaded ? "" : undefined}
+                aria-hidden="true"
               />
-              <span className="run-pill-label">
-                {reloaded ? "Reloaded" : strip.label}
-              </span>
-              <span className="run-pill-track">
-                <span
-                  className="run-pill-bar"
-                  style={{ width: `${(strip.step / strip.total) * 100}%` }}
-                />
-              </span>
-              <span className="run-pill-count">
-                {strip.step}/{strip.total}
+              <span className="run-pill-status">
+                {reloaded ? "✓ reloaded" : "● running"}
               </span>
             </div>,
             runPillSlot,

@@ -24,9 +24,9 @@ function NavLinks() {
 
 export function Header({ name }: { name: string }) {
   return (
-    <header className="no-print relative z-30 border-b border-line bg-navy">
+    <header className="site-header no-print relative z-30 border-b border-line bg-navy">
       <Container>
-        <div className="header-bar relative flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 md:h-14 md:flex-nowrap md:gap-3 md:py-0">
+        <div className="header-bar relative flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 md:h-14 md:flex-nowrap md:gap-3 md:py-0 min-[1280px]:flex-nowrap min-[1280px]:gap-2">
           <Link
             href="/"
             className="site-brand tap inline-flex min-w-0 items-center truncate font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
@@ -34,17 +34,17 @@ export function Header({ name }: { name: string }) {
             {name}
           </Link>
           <ViewSwitch />
-          <span id="run-pill-slot" className="run-pill-slot" aria-hidden="true" />
-          <span id="issue-slot" className="hidden min-[480px]:inline-flex" />
+          <nav aria-label="Primary" className="header-nav hidden md:block">
+            <NavLinks />
+          </nav>
+          <span id="run-pill-slot" className="run-pill-slot shrink-0" />
+          <span id="issue-slot" className="hidden min-[480px]:inline-flex shrink-0" />
           <span
             id="hud-slot"
-            className="ml-auto inline-flex items-center gap-1"
+            className="ml-auto inline-flex shrink-0 items-center gap-1"
           >
             <HudControls />
           </span>
-          <nav aria-label="Primary" className="hidden md:block">
-            <NavLinks />
-          </nav>
           <details className="group relative shrink-0 md:hidden">
             <summary className="tap inline-flex cursor-pointer items-center justify-center border border-line px-3 text-ink hover:border-accent hover:text-accent">
               <Menu className="size-5 group-open:hidden" aria-hidden="true" />
