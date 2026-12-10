@@ -1513,36 +1513,37 @@ html[data-reduced-motion] [data-hero][data-hero-phase="reloaded"] {
   position: relative;
 }
 
-.is-reloading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
+.reload-wave-bar {
+  position: fixed;
+  z-index: 45;
+  overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgb(62 200 255 / 0.1) 46%,
-    var(--color-accent) 50%,
-    rgb(62 200 255 / 0.1) 54%,
-    transparent 100%
-  );
-  background-size: 32% 100%;
-  background-repeat: no-repeat;
-  animation: wave-x 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 1;
+  transition: opacity 180ms ease;
 }
 
-[data-reload-axis="y"].is-reloading::after {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgb(62 200 255 / 0.1) 46%,
-    var(--color-accent) 50%,
-    rgb(62 200 255 / 0.1) 54%,
-    transparent 100%
-  );
-  background-size: 100% 32%;
-  animation-name: wave-y;
+.reload-wave-bar--out {
+  opacity: 0;
+}
+
+.reload-wave-bar__core {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 0 10px rgb(62 200 255 / 0.95),
+    0 0 22px rgb(62 200 255 / 0.45);
+  will-change: transform;
+}
+
+.reload-wave-bar[data-reload-axis="y"] .reload-wave-bar__core {
+  width: 100%;
+  height: 3px;
 }
 
 .reload-token {
@@ -1752,92 +1753,79 @@ html[data-debug-paint] .is-reloading {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
 }
 
-.lint-squiggle {
-  display: block;
-  width: 16px;
-  height: 10px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-paint) 0 2px,
-    transparent 2px 4px
-  );
-  clip-path: polygon(
-    0 70%,
-    20% 30%,
-    40% 70%,
-    60% 30%,
-    80% 70%,
-    100% 30%,
-    100% 100%,
-    0 100%
-  );
+.lint-bug-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--color-paint);
+  background: rgb(7 13 26 / 0.72);
+  box-shadow: 0 0 0 1px rgb(201 180 74 / 0.35);
+  animation: lint-bug-pulse 2.4s ease-in-out infinite;
 }
 
-.lint-issue[data-found] .lint-squiggle {
-  background: var(--color-accent);
-  clip-path: none;
-  width: 12px;
-  height: 12px;
-}
-
-.lint-issue[data-found] .lint-squiggle::after {
-  content: "✓";
-  display: block;
-  font-size: 0.7rem;
-  line-height: 12px;
+.lint-bug-marker--found {
   color: var(--color-on-accent);
-  text-align: center;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px rgb(62 200 255 / 0.45);
+  animation: none;
+}
+
+.lint-bug-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.lint-bug-marker--found .lint-bug-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@keyframes lint-bug-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(201 180 74 / 0.35),
+      0 0 0 rgb(201 180 74 / 0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(201 180 74 / 0.5),
+      0 0 14px rgb(201 180 74 / 0.45);
+  }
 }
 
 .lint-issue--sta {
-  top: 42%;
-  right: 0.4rem;
-}
-
-.lint-issue--proj {
-  top: 12%;
-  right: 0.5rem;
-}
-
-.lint-issue--dlg {
-  right: 0.5rem;
-  bottom: 0.5rem;
+  top: 5.5rem;
+  right: 0.75rem;
 }
 
 .lint-issue--exp1 {
-  top: 24%;
-  right: 0.5rem;
-}
-
-.lint-issue--exp2 {
-  right: 0.5rem;
-  bottom: 4rem;
+  top: 5.25rem;
+  right: 0.75rem;
 }
 
 .lint-issue--skills {
   top: auto;
-  right: auto;
-  bottom: 0.35rem;
-  left: 0.35rem;
+  right: 0.75rem;
+  bottom: 1rem;
+  left: auto;
 }
 
-.lint-issue--rel {
-  right: 0.5rem;
-  bottom: 0.75rem;
-}
-
-.case-dialog-bug-host {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 2.75rem;
-  height: 2.75rem;
+@media (prefers-reduced-motion: reduce) {
+  .lint-bug-marker:not(.lint-bug-marker--found) {
+    animation: none;
+  }
 }
 
 .egg-toasts {
@@ -2369,7 +2357,7 @@ html[data-debug-paint] .is-reloading {
   position: relative;
 }
 
-.project-card::after {
+html[data-debug-paint] .project-card::after {
   content: attr(data-size-label);
   position: absolute;
   top: 0.35rem;
@@ -2378,12 +2366,13 @@ html[data-debug-paint] .is-reloading {
   font-family: var(--font-mono);
   font-size: 0.6rem;
   color: var(--color-accent);
+  white-space: nowrap;
   opacity: 0;
   pointer-events: none;
 }
 
-.project-card:hover::after,
-.project-card:focus-within::after {
+html[data-debug-paint] .project-card:hover::after,
+html[data-debug-paint] .project-card:focus-within::after {
   opacity: 1;
 }
 
@@ -2492,6 +2481,7 @@ html[data-reduced-motion] .run-pill {
   .hero-code-card,
   .hero-wave,
   .run-pill,
+  .reload-wave-bar,
   .debug-scan,
   .sta-reload-chip {
     display: none !important;

@@ -4,12 +4,8 @@ const HERO_SKIP_KEY = "hero-intro-skip";
 
 export const ISSUES = [
   { id: "sta", host: "sta-friends-case-study" },
-  { id: "proj", host: "projects" },
-  { id: "dlg", host: "case-dialog-bug-host" },
   { id: "exp1", host: "experience" },
-  { id: "exp2", host: "experience" },
   { id: "skills", host: "skills" },
-  { id: "rel", host: "contact" },
 ] as const;
 
 export type IssueId = (typeof ISSUES)[number]["id"];

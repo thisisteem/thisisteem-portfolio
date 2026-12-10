@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Project } from "@/content/types";
 import { CaseStudyBody } from "@/components/projects/CaseStudyBody";
+import { clearMorphGhosts } from "@/features/motion/morph-ghost";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -109,6 +110,12 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
     };
 
     const onClose = () => {
+      clearMorphGhosts();
+      document.querySelectorAll<HTMLElement>(".case-hero, .project-shot img").forEach(
+        (node) => {
+          node.style.viewTransitionName = "";
+        },
+      );
       if (skipHashRef.current) {
         skipHashRef.current = false;
         return;
@@ -190,7 +197,6 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
             <CaseStudyBody project={project} headingId="case-study-title" />
           </div>
         ) : null}
-        <span id="case-dialog-bug-host" className="case-dialog-bug-host" />
       </div>
     </dialog>
   );

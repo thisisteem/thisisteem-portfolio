@@ -5,10 +5,124 @@ import {
 import { prefersReducedMotion } from "@/features/motion/prefers";
 
 const MIN_GAP_MS = 600;
+const FADE_MS = 180;
+
 let lastWaveAt = 0;
-let waveTimer = 0;
+
+type ActiveWave = {
+  host: HTMLElement;
+  root: HTMLElement;
+  core: HTMLElement;
+  anim: Animation;
+  onScroll: () => void;
+  fadeTimer: number;
+};
+
+let active: ActiveWave | null = null;
 
 export type WaveAxis = "x" | "y";
+
+function layoutOverlay(host: HTMLElement, root: HTMLElement, axis: WaveAxis) {
+  const rect = host.getBoundingClientRect();
+  root.style.top = `${rect.top}px`;
+  root.style.left = `${rect.left}px`;
+  root.style.width = `${Math.max(1, rect.width)}px`;
+  root.style.height = `${Math.max(1, rect.height)}px`;
+  root.dataset.reloadAxis = axis;
+}
+
+function finishWave(wave: ActiveWave, removeHostClass: boolean) {
+  window.removeEventListener("scroll", wave.onScroll, true);
+  wave.anim.cancel();
+  if (removeHostClass) {
+    wave.host.classList.remove("is-reloading");
+    delete wave.host.dataset.reloadAxis;
+  }
+  wave.root.classList.add("reload-wave-bar--out");
+  window.clearTimeout(wave.fadeTimer);
+  wave.fadeTimer = window.setTimeout(() => {
+    wave.root.remove();
+  }, FADE_MS);
+  if (active === wave) {
+    active = null;
+  }
+}
+
+export function cancelReloadWave() {
+  if (active) {
+    finishWave(active, true);
+  }
+}
+
+function runOverlayWave(
+  host: HTMLElement,
+  options: { duration?: number; axis?: WaveAxis },
+) {
+  cancelReloadWave();
+
+  const axis = options.axis ?? "x";
+  const duration = options.duration ?? 550;
+  const reduced = prefersReducedMotion();
+  if (reduced) {
+    return Promise.resolve();
+  }
+
+  host.classList.add("is-reloading");
+  host.dataset.reloadAxis = axis;
+
+  const root = document.createElement("div");
+  root.className = "reload-wave-bar no-print";
+  root.setAttribute("aria-hidden", "true");
+  const core = document.createElement("div");
+  core.className = "reload-wave-bar__core";
+  root.append(core);
+  document.body.append(root);
+  layoutOverlay(host, root, axis);
+
+  const rect = host.getBoundingClientRect();
+  const travel =
+    axis === "x"
+      ? Math.max(rect.width + 48, 48)
+      : Math.max(rect.height + 48, 48);
+
+  const keyframes =
+    axis === "x"
+      ? [
+          { transform: "translate3d(-36px, 0, 0)", opacity: 0.85 },
+          { transform: `translate3d(${travel}px, 0, 0)`, opacity: 1 },
+        ]
+      : [
+          { transform: "translate3d(0, -36px, 0)", opacity: 0.85 },
+          { transform: `translate3d(0, ${travel}px, 0)`, opacity: 1 },
+        ];
+
+  const anim = core.animate(keyframes, {
+    duration,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+    fill: "forwards",
+  });
+
+  const onScroll = () => layoutOverlay(host, root, axis);
+  window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+
+  const wave: ActiveWave = {
+    host,
+    root,
+    core,
+    anim,
+    onScroll,
+    fadeTimer: 0,
+  };
+  active = wave;
+
+  const done = () => finishWave(wave, true);
+
+  anim.finished.then(done).catch(() => {
+    done();
+  });
+
+  return anim.finished.then(() => undefined);
+}
 
 export function playReloadWave(
   target: HTMLElement | null,
@@ -30,22 +144,10 @@ export function playReloadWave(
   }
 
   lastWaveAt = now;
-  const duration = options.duration ?? 550;
-  const axis = options.axis ?? "x";
-
-  window.clearTimeout(waveTimer);
-  target.classList.add("is-reloading");
-  target.dataset.reloadAxis = axis;
   dispatchReloadWave();
   dispatchHotReload({ source: options.source ?? "wave" });
 
-  return new Promise<void>((resolve) => {
-    waveTimer = window.setTimeout(() => {
-      target.classList.remove("is-reloading");
-      delete target.dataset.reloadAxis;
-      resolve();
-    }, duration);
-  });
+  return runOverlayWave(target, options);
 }
 
 export function sectionInView(): HTMLElement | null {

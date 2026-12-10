@@ -18,6 +18,7 @@ import {
   STA_PLATFORMS,
   type StaPlatform,
 } from "@/features/sta-friends/platforms";
+import { playReloadWave } from "@/features/motion/reload-wave";
 
 const STA_DOWNLOADS_LABEL = "100K+ downloads";
 
@@ -134,8 +135,9 @@ export function StaFriendsStory({
         setHotSwap(true);
         window.setTimeout(() => setHotSwap(false), 520);
         const screen = root.querySelector<HTMLElement>(".sta-phone-screen");
-        screen?.classList.add("is-reloading");
-        window.setTimeout(() => screen?.classList.remove("is-reloading"), 480);
+        if (screen) {
+          void playReloadWave(screen, { duration: 480, axis: "x", source: "sta" });
+        }
       }
 
       if (next === steps.length - 1) {
