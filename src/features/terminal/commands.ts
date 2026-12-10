@@ -27,35 +27,15 @@ function lines(...rows: string[]) {
 }
 
 function flutterDoctor(facts: EggFacts) {
-  const current =
-    facts.experience.find((role) => role.status === "running") ??
-    facts.experience[0];
-  const sta = facts.projects.find((project) => project.title === "STA Friends");
-  const edu = facts.education;
-
   return lines(
-    "Doctor summary (to see all details, run flutter doctor -v):",
-    "[✓] Flutter toolchain",
-    `    • ${facts.pitch}`,
-    sta ? lines("[✓] STA Friends", `    • ${sta.outcome ?? sta.summary}`) : "",
-    current
-      ? lines(
-          "[✓] Current role",
-          `    • ${current.org} — ${current.role}${current.period ? `, ${current.period}` : ""}`,
-          `    • ${current.summary}`,
-        )
-      : "",
-    "[✓] Education",
-    `    • ${edu.school}, ${edu.degree}`,
-    `    • ${edu.honors} · GPA ${edu.gpa}`,
-    "[✓] Availability",
+    "[✓] Flutter · Dart · mobile (iOS and Android)",
+    "[✓] State management · GetX, BLoC, Provider",
+    "[✓] Web · Next.js, TypeScript, Angular",
+    "[✓] Release · App Store and Play Store publishing, code signing",
+    "[✓] CI/CD · Bitrise, Fastlane, Jenkins, TestFlight, Firebase App Distribution",
     `    • ${facts.availability}`,
-    `    • ${facts.location}`,
-    "[!] Connected device",
-    "    • Recruiter browser (this page)",
-    "",
-    "• No issues found! (except the hidden bugs)",
-  ).replace(/\n\n+/g, "\n");
+    "• No issues found!",
+  );
 }
 
 function parseToggle(rest: string, current: boolean): boolean {

@@ -20,8 +20,9 @@ export default function OpenGraphImage() {
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
         background: "#070d1a",
         color: "#e8eef8",
         padding: 72,
@@ -44,6 +45,7 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           position: "relative",
+          flex: 1,
         }}
       >
         <div
@@ -106,6 +108,28 @@ export default function OpenGraphImage() {
         >
           {profile.availability}
         </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          width: 140,
+          height: 280,
+          flexShrink: 0,
+          border: "3px solid #243049",
+          borderRadius: 28,
+          padding: 8,
+          position: "relative",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flex: 1,
+            borderRadius: 18,
+            background: "#0b1224",
+            border: "1px solid #243049",
+          }}
+        />
       </div>
     </div>,
     size,
