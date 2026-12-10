@@ -7,7 +7,7 @@ const OUT = "/opt/cursor/artifacts/audit-v04-fixes";
 
 async function prep(page, opts = {}) {
   await page.addInitScript((flags) => {
-  window.localStorage.setItem(
+    window.localStorage.setItem(
       "hot-reload-eggs",
       JSON.stringify({ issues: flags.issues ?? [], unlocked: [] }),
     );

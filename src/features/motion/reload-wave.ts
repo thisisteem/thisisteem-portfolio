@@ -31,8 +31,23 @@ function layoutOverlay(host: HTMLElement, root: HTMLElement, axis: WaveAxis) {
   root.dataset.reloadAxis = axis;
 }
 
+function freezeAnimationPose(core: HTMLElement, anim: Animation) {
+  if (typeof anim.commitStyles === "function") {
+    try {
+      anim.commitStyles();
+      return;
+    } catch {
+      /* commitStyles can throw if the animation already ended; fall back below */
+    }
+  }
+  const computed = getComputedStyle(core);
+  core.style.transform = computed.transform;
+  core.style.opacity = computed.opacity;
+}
+
 function finishWave(wave: ActiveWave, removeHostClass: boolean) {
   window.removeEventListener("scroll", wave.onScroll, true);
+  freezeAnimationPose(wave.core, wave.anim);
   wave.anim.cancel();
   if (removeHostClass) {
     wave.host.classList.remove("is-reloading");
