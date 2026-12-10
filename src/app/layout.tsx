@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/ui/Header";
 import { SiteBackground } from "@/components/ui/SiteBackground";
+import { SiteBgRoot } from "@/features/motion/SiteBgRoot";
 import { getEducation, getProfile } from "@/lib/content";
 import {
   HERO_CRITICAL_CSS,
@@ -110,6 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SiteBackground />
+        <SiteBgRoot />
         <Header name={profile.name} />
         {children}
       </body>

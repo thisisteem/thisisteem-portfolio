@@ -120,7 +120,87 @@ test.describe("visual layers", () => {
     await expect(bg).toHaveAttribute("aria-hidden", "true");
     await expect(bg).toHaveCSS("pointer-events", "none");
     await expect(bg).toHaveCSS("position", "fixed");
+    await expect(page.locator(".site-bg-glow")).toHaveCount(3);
     await expect(page.locator(".section-surface").first()).toBeVisible();
+  });
+});
+
+test.describe("background motion", () => {
+  test("desktop pointer brightens nearby grid dots and leans glows", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
+    const bg = page.locator(".site-bg");
+    const drift = await page
+      .locator(".site-bg-glow--a")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(drift).toContain("bg-drift-a");
+    await page.mouse.move(220, 160);
+    await expect(bg).toHaveAttribute("data-bg-lit", "");
+    await expect
+      .poll(async () => bg.evaluate((el) => el.style.getPropertyValue("--mx")))
+      .toMatch(/px$/);
+    const lean = await page
+      .locator('[data-bg-lean="a"]')
+      .evaluate((el) => el.style.transform);
+    expect(lean).toContain("translate3d");
+    const match = lean.match(
+      /translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/,
+    );
+    expect(match).not.toBeNull();
+    expect(Math.abs(Number(match?.[1]))).toBeLessThanOrEqual(48);
+    expect(Math.abs(Number(match?.[2]))).toBeLessThanOrEqual(48);
+    await expect(page.locator(".cursor-root")).toHaveCount(0);
+  });
+
+  test("reduced motion keeps the background still", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
+    const glowAnim = await page
+      .locator(".site-bg-glow--a")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(glowAnim === "none" || glowAnim === "").toBeTruthy();
+    await page.mouse.move(240, 180);
+    await expect(page.locator(".site-bg")).not.toHaveAttribute("data-bg-lit");
+    const mx = await page
+      .locator(".site-bg")
+      .evaluate((el) => el.style.getPropertyValue("--mx"));
+    expect(mx).toBe("");
+  });
+
+  test("touch devices skip pointer highlight", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "load" });
+    const litDisplay = await page
+      .locator(".site-bg-grid-lit")
+      .evaluate((el) => getComputedStyle(el).display);
+    expect(litDisplay).toBe("none");
+    await page.touchscreen.tap(120, 200);
+    await expect(page.locator(".site-bg")).not.toHaveAttribute("data-bg-lit");
+    await context.close();
+  });
+
+  test("hidden tab pauses ambient drift", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect(page.locator("html")).toHaveAttribute("data-bg-paused", "");
+    const playState = await page
+      .locator(".site-bg-glow--a")
+      .evaluate((el) => getComputedStyle(el).animationPlayState);
+    expect(playState).toBe("paused");
   });
 });
 
