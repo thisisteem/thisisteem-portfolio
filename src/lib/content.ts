@@ -7,7 +7,6 @@ import { staFriendsSteps } from "@/content/sta-friends";
 import type {
   Activity,
   Education,
-  EggFacts,
   Experience,
   Profile,
   Project,
@@ -108,36 +107,34 @@ export function getProjectSlugs(): string[] {
   return projects.map((project) => project.slug);
 }
 
-export function getEggFacts(): EggFacts {
-  return {
-    name: profile.name,
-    givenName: profile.givenName,
-    role: profile.role,
-    pitch: profile.pitch,
-    location: profile.location,
-    email: profile.email,
-    availability: profile.availability,
-    releaseLine: profile.releaseLine,
-    linkedin: profile.linkedin.href,
-    github: profile.github.href,
-    cvHref: profile.cv.href,
-    cvLabel: profile.cv.label,
-    education,
-    projects: projects.map((project) => ({
-      title: project.title,
-      role: project.role,
-      summary: project.summary,
-      outcome: project.outcome,
-      keyStack: project.keyStack,
-    })),
-    experience: experience.map((role) => ({
-      org: role.org,
-      role: role.role,
-      period: role.period,
-      summary: role.summary,
-      nda: role.nda,
-      status: role.status,
-    })),
-    skills,
-  };
+export function getPipelineLogs(role: Experience): string[] {
+  switch (role.org) {
+    case "University":
+      return [
+        "✓ KKU Computer Engineering, second-class honors, GPA 3.44",
+        "✓ Virtual Run KKU, Bioquest, Smart Farm, OKR System, Dalyble",
+      ];
+    case "AI9":
+      return [
+        "✓ TASANA, team internship",
+        "✓ web app for creating and editing timed video subtitles",
+      ];
+    case "Freelance":
+      return [
+        "✓ publish VM KKU → App Store, Google Play",
+        "✓ pets, vaccines, vet appointments, real-time vet chat",
+      ];
+    case "Hugeman Consultant":
+      return [
+        "✓ LightRemit, STA Friends, STA Back office, Skyller Platforms",
+        "✓ lead STA Friends frontend: sprint planning, code review, mentoring",
+      ];
+    case "CP Match":
+      return [
+        "✓ Offline-first Flutter POS app (staff + admin)",
+        "✓ SQL/local storage, receipt printers, barcode scanners",
+      ];
+    default:
+      return [];
+  }
 }

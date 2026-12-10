@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Project } from "@/content/types";
 import { CaseStudyBody } from "@/components/projects/CaseStudyBody";
 
@@ -76,12 +77,35 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
       }
       event.preventDefault();
       event.stopPropagation();
-      if (window.location.hash === `#${next}`) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const thumb = link
+        .closest("article")
+        ?.querySelector<HTMLElement>(".project-shot img, img");
+      const open = () => {
+        if (window.location.hash !== `#${next}`) {
+          window.history.pushState({ caseStudy: next }, "", `#${next}`);
+        }
         setSlug(next);
+      };
+      if (
+        !reduced &&
+        typeof document.startViewTransition === "function" &&
+        thumb
+      ) {
+        thumb.style.viewTransitionName = "case-hero";
+        document.startViewTransition(() => {
+          flushSync(open);
+          const hero = dialog.querySelector<HTMLElement>(".case-dialog img");
+          if (hero) {
+            hero.style.viewTransitionName = "case-hero";
+          }
+          thumb.style.viewTransitionName = "";
+        });
         return;
       }
-      window.history.pushState({ caseStudy: next }, "", `#${next}`);
-      setSlug(next);
+      open();
     };
 
     const onClose = () => {

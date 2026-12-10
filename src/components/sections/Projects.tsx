@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ProjectGroup } from "@/content/types";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { Section } from "@/components/ui/Section";
@@ -16,7 +17,19 @@ function Group({
       <h3 className="font-mono text-xs text-muted">{group.title}</h3>
       <ul className={cardClassName ?? "mt-4 grid gap-4"}>
         {group.projects.map((project) => (
-          <li key={project.slug} className="min-w-0">
+          <li
+            key={project.slug}
+            className="min-w-0"
+            style={
+              {
+                "--stagger": String(
+                  group.projects.findIndex(
+                    (item) => item.slug === project.slug,
+                  ),
+                ),
+              } as CSSProperties
+            }
+          >
             <ProjectCard
               project={project}
               compact={group.compact}

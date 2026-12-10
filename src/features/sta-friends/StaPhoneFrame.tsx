@@ -1,21 +1,47 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
+import { useStaPlatform } from "@/features/sta-friends/platform-context";
+import type { StaPlatform } from "@/features/sta-friends/platforms";
 
 export function StaPhoneFrame({
   stacked = false,
   tilt = false,
   downloads = false,
+  platform,
   children,
+  downloadsValue,
 }: {
   stacked?: boolean;
   tilt?: boolean;
   downloads?: boolean;
+  platform?: StaPlatform;
   children: ReactNode;
+  downloadsValue?: string;
 }) {
+  const resolved = useStaPlatform(platform);
   const phone = (
-    <div className="sta-phone" data-inspect="Phone">
+    <div
+      className={clsx("sta-phone", `sta-phone--${resolved}`)}
+      data-inspect="Phone"
+      data-widget="Device"
+      data-widget-path="Scaffold › Stack › Device"
+    >
       <div className="sta-phone-bezel">
-        <span className="sta-phone-notch" aria-hidden="true" />
+        {resolved === "ios" ? (
+          <span className="sta-phone-notch" aria-hidden="true" />
+        ) : null}
+        {resolved === "android" ? (
+          <span className="sta-phone-hole" aria-hidden="true" />
+        ) : null}
+        {resolved === "web" ? (
+          <div className="sta-browser-bar" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
         <div
           className={clsx(
             "sta-phone-screen",
@@ -26,7 +52,9 @@ export function StaPhoneFrame({
         </div>
         {downloads ? (
           <p className="sta-downloads">
-            <span className="sta-downloads-num">100K+ downloads</span>
+            <span className="sta-downloads-num" data-count-up="">
+              {downloadsValue ?? "100K+ downloads"}
+            </span>
             <span className="sta-downloads-sub">on Google Play</span>
           </p>
         ) : null}

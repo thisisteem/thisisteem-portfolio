@@ -21,6 +21,8 @@ export function Section({
     <section
       id={id}
       data-journey={id}
+      data-widget="Column"
+      data-widget-path={`Scaffold › Column › ${title}`}
       aria-labelledby={headingId}
       className="scroll-mt-8 border-t border-line py-16 md:py-24"
     >
@@ -30,7 +32,9 @@ export function Section({
         ) : null}
         <h2
           id={headingId}
-          className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl"
+          className="reload-heading mt-2 font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl"
+          data-widget="Text"
+          data-widget-path={`Scaffold › Column › Text`}
         >
           {title}
         </h2>

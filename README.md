@@ -23,12 +23,12 @@ npx --yes serve out
 
 ## Content
 
-| Path                   | Role                                                          |
-| ---------------------- | ------------------------------------------------------------- |
-| `docs/facts.md`        | Source of truth used to fill the typed files                  |
-| `docs/concept-v0.3.md` | Approved design concept and hard content rules                |
-| `src/content/`         | Typed data: profile, projects, experience, skills, education  |
-| `src/lib/content.ts`   | Only access layer the UI may import                           |
+| Path                   | Role                                                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/facts.md`        | Source of truth used to fill the typed files                                                                                           |
+| `docs/concept-v0.4.md` | Approved motion/interaction concept (v0.3 content still applies)                                                                       |
+| `src/content/`         | Typed data: profile, projects, experience, skills, education                                                                           |
+| `src/lib/content.ts`   | Only access layer the UI may import                                                                                                    |
 | `src/lib/site.ts`      | `SITE_URL` for canonical / OG / JSON-LD / sitemap. Placeholder `https://example.com` until `NEXT_PUBLIC_SITE_URL` is set at build time |
 
 Do not invent metrics, clients, quotes, or a phone number in HTML. CP Match is NDA (no product name, no screens). STA Friends may state "100K+ downloads on Google Play" only.

@@ -79,13 +79,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-reduced-motion","");}catch(e){}})();`,
+          }}
+        />
         <noscript>
           <style>{`
-            .hero-skip, .status-strip, .cursor-root, .egg-term, .egg-toasts, .egg-bug, .egg-hud, .egg-hud-menu, .mascot-slot, .seam-bolt, .morph-ghost, .egg-confetti, .hero-hud { display: none !important; }
+            .hero-skip, .run-pill, .hero-run-log, .hero-code-card, .hero-keycap, .hero-wave, .lint-issue, .morph-ghost, .widget-confetti, .debug-scan, .debug-tooltip, .flutter-counter { display: none !important; }
             main > section.is-pending { transform: none !important; }
-            [data-hero][data-hero-phase] .hero-name-a,
-            [data-hero][data-hero-phase] .hero-name-b { transform: none !important; }
-            [data-hero][data-hero-phase] .hero-widget { outline: none !important; box-shadow: none !important; }
+            [data-hero] { --hero-phase: idle; }
+            [data-hero] .hero-letter { transform: none !important; filter: none !important; }
+            [data-hero] .hero-widget { outline: none !important; box-shadow: none !important; }
             [data-hero] .widget-outline::before, [data-hero] .widget-outline::after { content: none !important; }
           `}</style>
         </noscript>

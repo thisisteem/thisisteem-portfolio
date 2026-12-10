@@ -21,6 +21,8 @@ export function ProjectCard({
       <article
         id={project.slug}
         data-inspect="Card"
+        data-widget="ProjectCard"
+        data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
         className="project-card widget-outline scroll-mt-8 bg-navy-raised p-3"
       >
         <Link
@@ -53,6 +55,8 @@ export function ProjectCard({
     <article
       id={project.slug}
       data-inspect="Card"
+      data-widget="ProjectCard"
+      data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
       className="project-card widget-outline h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
     >
       <Link
@@ -67,7 +71,10 @@ export function ProjectCard({
             </p>
           </div>
         ) : cover ? (
-          <div className="mb-4" data-morph-thumb={morphTarget ? "" : undefined}>
+          <div
+            className="project-shot mb-4"
+            data-morph-thumb={morphTarget ? "" : undefined}
+          >
             <Screenshot image={cover} title={project.title} />
           </div>
         ) : null}
