@@ -10,11 +10,16 @@ export const SITE_URL = configuredSiteUrl();
 export const SITE_NAME = "Chakphet Phachanawan";
 
 export const NAV_ITEMS = [
-  { href: "/#sta-friends-case-study", label: "STA Friends" },
-  { href: "/#projects", label: "Work" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/#contact", label: "Contact" },
+  { hash: "sta-friends-case-study", label: "STA Friends" },
+  { hash: "projects", label: "Work" },
+  { hash: "experience", label: "Experience" },
+  { hash: "skills", label: "Skills" },
+  { hash: "contact", label: "Contact" },
 ] as const;
+
+export function navItemHref(hash: string, pathname: string) {
+  const onHome = pathname === "/" || pathname === "";
+  return onHome ? `#${hash}` : `/#${hash}`;
+}
 
 export const QUICK_VIEW = { href: "/resume", label: "Quick view" } as const;

@@ -96,12 +96,18 @@ function clearHeroDoneLog(hero: HTMLElement) {
 function scheduleHeroDoneLog(hero: HTMLElement) {
   clearHeroDoneLog(hero);
   const wait = letterFinishMs(hero);
+  const replayOrigin = hero.dataset.heroReplayAt
+    ? Number(hero.dataset.heroReplayAt)
+    : 0;
   window.setTimeout(() => {
     if (hero.dataset.heroPhase !== "reloaded" && hero.dataset.heroPhase !== "idle") {
       return;
     }
     const msNode = hero.querySelector("[data-reload-ms]");
-    const elapsed = Math.max(1, Math.round(performance.now()));
+    const elapsed =
+      replayOrigin > 0
+        ? Math.max(1, Math.round(performance.now() - replayOrigin))
+        : Math.max(1, Math.round(performance.now()));
     if (msNode) {
       msNode.textContent = `${elapsed}ms`;
     }
@@ -118,11 +124,13 @@ function setHeroPhase(hero: HTMLElement, phase: HeroPhase) {
   }
   if (phase === "idle") {
     hero.removeAttribute("data-hero-replay");
+    hero.removeAttribute("data-hero-replay-at");
   }
 }
 
 function resetHeroLog(hero: HTMLElement) {
   clearHeroDoneLog(hero);
+  hero.removeAttribute("data-hero-replay-at");
   hero.querySelectorAll<HTMLElement>(".hero-log-line").forEach((line) => {
     line.style.width = "";
     line.style.animation = "none";
@@ -222,10 +230,12 @@ export function MotionLayer() {
   const [runPillSlot, setRunPillSlot] = useState<HTMLElement | null>(null);
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [reloaded, setReloaded] = useState(false);
+  const [releaseDone, setReleaseDone] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
   const reloadHide = useRef(0);
   const introLive = allowed && !introDone;
   const lintReady = !allowed || introDone;
+  const pillReloaded = reloaded || releaseDone;
 
   const finishIntro = useCallback(() => {
     introTimers.current.forEach((id) => window.clearTimeout(id));
@@ -279,6 +289,7 @@ export function MotionLayer() {
     if (replay) {
       hero.dataset.heroReplay = "";
       resetHeroLog(hero);
+      hero.dataset.heroReplayAt = String(performance.now());
       setHeroPhase(hero, "paint");
     } else {
       hero.removeAttribute("data-hero-replay");
@@ -319,6 +330,7 @@ export function MotionLayer() {
     }
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     if (hero && readHeroIntroSkip()) {
+      hero.setAttribute("data-intro-skip", "");
       setHeroPhase(hero, "idle");
       window.setTimeout(() => setIntroDone(true), 0);
       return;
@@ -590,6 +602,9 @@ export function MotionLayer() {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             contact.classList.add("is-building");
+            setReleaseDone(true);
+            setReloaded(true);
+            window.clearTimeout(reloadHide.current);
             dispatchReleaseBurst();
             io.disconnect();
           }
@@ -708,15 +723,15 @@ export function MotionLayer() {
         ? createPortal(
             <div
               className="run-pill run-pill--docked no-print"
-              title={`${reloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
+              title={`${pillReloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
             >
               <span
                 className="run-pill-dot"
-                data-reloaded={reloaded ? "" : undefined}
+                data-reloaded={pillReloaded ? "" : undefined}
                 aria-hidden="true"
               />
               <span className="run-pill-status">
-                {reloaded ? "✓ reloaded" : "● running"}
+                {pillReloaded ? "✓ reloaded" : "● running"}
               </span>
             </div>,
             runPillSlot,

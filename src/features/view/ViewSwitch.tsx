@@ -19,14 +19,28 @@ export function ViewSwitch() {
   const pathname = usePathname() ?? "/";
   const current = viewFromPath(pathname);
 
-  const onClick = (el: HTMLAnchorElement, next: SiteView) => {
+  const onClick = (event: React.MouseEvent<HTMLAnchorElement>, next: SiteView) => {
+    const el = event.currentTarget;
     writeView(next);
     setWipeOrigin(el);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (
+      reduced ||
+      typeof document.startViewTransition !== "function" ||
+      el.pathname === pathname
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const href = el.href;
+    document.startViewTransition(() => {
+      window.location.assign(href);
+    });
   };
 
   return (
     <nav aria-label="Site mode" className="view-switch">
-      {/* Native anchors so the browser runs a cross-document view transition. */}
+      {/* Cross-page wipe uses startViewTransition; CSS navigation opt-in stays off. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a
         href="/"
@@ -35,7 +49,7 @@ export function ViewSwitch() {
           current === "animated" && "is-current",
         )}
         aria-current={current === "animated" ? "page" : undefined}
-        onClick={(event) => onClick(event.currentTarget, "animated")}
+        onClick={(event) => onClick(event, "animated")}
       >
         Animated
       </a>
@@ -46,7 +60,7 @@ export function ViewSwitch() {
           current === "quick" && "is-current",
         )}
         aria-current={current === "quick" ? "page" : undefined}
-        onClick={(event) => onClick(event.currentTarget, "quick")}
+        onClick={(event) => onClick(event, "quick")}
       >
         Quick view
       </a>

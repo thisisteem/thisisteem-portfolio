@@ -3,24 +3,7 @@ import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { HudControls } from "@/features/view/HudControls";
 import { ViewSwitch } from "@/features/view/ViewSwitch";
-import { NAV_ITEMS } from "@/lib/site";
-
-function NavLinks() {
-  return (
-    <ul className="flex flex-col gap-1 md:flex-row md:items-center md:gap-0">
-      {NAV_ITEMS.map((item) => (
-        <li key={item.href}>
-          <a
-            href={item.href}
-            className="tap inline-flex w-full cursor-pointer items-center px-3 text-sm text-muted hover:text-accent md:w-auto"
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { HeaderNavLinks } from "@/components/ui/HeaderNavLinks";
 
 export function Header({ name }: { name: string }) {
   return (
@@ -35,7 +18,7 @@ export function Header({ name }: { name: string }) {
           </Link>
           <ViewSwitch />
           <nav aria-label="Primary" className="header-nav hidden md:block">
-            <NavLinks />
+            <HeaderNavLinks />
           </nav>
           <span id="run-pill-slot" className="run-pill-slot shrink-0" />
           <span id="issue-slot" className="hidden min-[480px]:inline-flex shrink-0" />
@@ -58,7 +41,7 @@ export function Header({ name }: { name: string }) {
               aria-label="Primary"
               className="absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-navy-mid p-2"
             >
-              <NavLinks />
+              <HeaderNavLinks />
             </nav>
           </details>
         </div>
