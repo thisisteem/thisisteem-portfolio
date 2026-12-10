@@ -43,9 +43,12 @@ export function Experience({
                     {role.period}
                   </p>
                 ) : null}
-                <p className="pipeline-state mt-2 font-mono text-xs text-muted">
-                  {role.nda ? "NDA — text only" : null}
-                </p>
+                <p className="pipeline-state mt-2 font-mono text-xs text-muted" />
+                {role.nda ? (
+                  <p className="mt-1 font-mono text-xs text-muted">
+                    NDA — text only
+                  </p>
+                ) : null}
                 <p className="mt-3 max-w-prose text-sm leading-6 text-ink">
                   {role.summary}
                 </p>

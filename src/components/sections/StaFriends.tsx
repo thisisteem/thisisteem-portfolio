@@ -37,7 +37,7 @@ export function StaFriends({
             className="sta-step"
           >
             <figure className="sta-step-figure">
-              <StaPhoneFrame>
+              <StaPhoneFrame downloads={index === 0}>
                 <Image
                   src={step.image.src}
                   alt={step.image.alt}

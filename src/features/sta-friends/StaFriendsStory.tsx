@@ -224,7 +224,7 @@ export function StaFriendsStory({
       <div className="sta-rail">
         <div className="sta-sticky">
           <div className="sta-phone-wrap">
-            <StaPhoneFrame stacked tilt>
+            <StaPhoneFrame stacked tilt downloads={Boolean(downloadsLabel)}>
               {images.map((image, index) => (
                 <span
                   key={image.src}
@@ -247,12 +247,6 @@ export function StaFriendsStory({
                 </span>
               ))}
             </StaPhoneFrame>
-            {downloadsLabel ? (
-              <p className="sta-downloads">
-                <span className="sta-downloads-num">100K+ downloads</span>
-                <span className="sta-downloads-sub">on Google Play</span>
-              </p>
-            ) : null}
           </div>
           <p className="sta-promo-label">Store promo</p>
         </div>

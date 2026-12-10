@@ -349,13 +349,20 @@ export function MotionLayer() {
         }
         let current = 0;
         let best = -1;
-        stages.forEach((stage, i) => {
-          const ratio = ratios.get(stage) ?? 0;
-          if (ratio > best) {
-            best = ratio;
-            current = i;
-          }
-        });
+        const visible = stages.filter(
+          (stage) => (ratios.get(stage) ?? 0) > 0.12,
+        ).length;
+        if (visible >= Math.max(2, stages.length - 1)) {
+          current = stages.length - 1;
+        } else {
+          stages.forEach((stage, i) => {
+            const ratio = ratios.get(stage) ?? 0;
+            if (ratio > best) {
+              best = ratio;
+              current = i;
+            }
+          });
+        }
         stages.forEach((stage, i) => {
           const state =
             i < current ? "passed" : i === current ? "running" : "queued";

@@ -86,6 +86,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             [data-hero][data-hero-phase] .hero-name-a,
             [data-hero][data-hero-phase] .hero-name-b { transform: none !important; }
             [data-hero][data-hero-phase] .hero-widget { outline: none !important; box-shadow: none !important; }
+            [data-hero] .widget-outline::before, [data-hero] .widget-outline::after { content: none !important; }
           `}</style>
         </noscript>
         <a href="#main" className="skip-link">
