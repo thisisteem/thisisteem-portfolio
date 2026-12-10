@@ -101,11 +101,6 @@ export default function ResumePage() {
                     ) : null}
                   </div>
                   <p className="text-sm text-accent">{role.role}</p>
-                  {role.nda ? (
-                    <p className="mt-1 font-mono text-xs text-muted">
-                      NDA — text only
-                    </p>
-                  ) : null}
                   <p className="mt-2 text-sm leading-6 text-ink">
                     {role.summary}
                   </p>

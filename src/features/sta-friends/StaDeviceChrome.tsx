@@ -6,7 +6,7 @@ export function StaIosChrome() {
         <span className="sta-dynamic-island" />
         <span className="sta-status-icons" />
       </span>
-      <span className="sta-phone-notch" aria-hidden="true" />
+      <span className="sta-home-indicator" aria-hidden="true" />
     </>
   );
 }
@@ -20,7 +20,11 @@ export function StaAndroidChrome() {
       >
         <span className="sta-status-time">9:41</span>
         <span className="sta-phone-hole" aria-hidden="true" />
-        <span className="sta-status-icons" />
+        <span className="sta-android-icons" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </span>
       <span className="sta-android-nav" aria-hidden="true">
         <span />

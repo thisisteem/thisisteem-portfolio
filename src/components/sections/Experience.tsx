@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { RotateCw } from "lucide-react";
 import type { Activity, Experience as ExperienceRole } from "@/content/types";
 import { Section } from "@/components/ui/Section";
 import { getPipelineLogs } from "@/lib/content";
@@ -41,6 +42,16 @@ export function Experience({
               {PIPELINE_HEADER_COMPLETE}
             </span>
           </span>
+          <button
+            type="button"
+            className="pipeline-rerun hud-btn tap no-print"
+            data-pipeline-rerun=""
+            aria-label="Re-run pipeline"
+            disabled
+          >
+            <RotateCw className="size-4" aria-hidden="true" />
+            <span className="pipeline-rerun-label">Re-run pipeline</span>
+          </button>
         </header>
         <ol className="pipeline">
           {roles.map((role, index) => {
@@ -71,11 +82,6 @@ export function Experience({
                     </p>
                   ) : null}
                   <p className="pipeline-state mt-2 font-mono text-xs text-ink" />
-                  {role.nda ? (
-                    <p className="mt-1 font-mono text-xs text-ink">
-                      NDA — text only
-                    </p>
-                  ) : null}
                   <p className="pipeline-summary mt-3 max-w-prose text-sm leading-6 text-ink">
                     {role.summary}
                   </p>

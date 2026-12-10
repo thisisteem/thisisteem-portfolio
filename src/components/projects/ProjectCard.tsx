@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { clsx } from "clsx";
 import type { Project } from "@/content/types";
 import { Screenshot } from "@/components/ui/Screenshot";
 import { getProjectCardLine } from "@/lib/content";
@@ -15,6 +16,7 @@ export function ProjectCard({
   const href = `/projects/${project.slug}`;
   const cover = project.images[0];
   const line = getProjectCardLine(project);
+  const textOnly = !cover;
 
   if (compact) {
     return (
@@ -57,20 +59,17 @@ export function ProjectCard({
       data-inspect="Card"
       data-widget="ProjectCard"
       data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
-      className="project-card widget-outline elev-2 h-full scroll-mt-8 p-4 md:p-5"
+      className={clsx(
+        "project-card widget-outline elev-2 h-full scroll-mt-8 p-4 md:p-5",
+        textOnly && "project-card--text",
+      )}
     >
       <Link
         href={href}
         data-case-study={project.slug}
         className="flex h-full cursor-pointer flex-col text-left"
       >
-        {project.nda ? (
-          <div className="nda-slot project-shot mb-4 flex items-center justify-center border border-dashed border-line px-3">
-            <p className="font-mono text-xs text-muted">
-              NDA · text only, no screens
-            </p>
-          </div>
-        ) : cover ? (
+        {cover ? (
           <div
             className="project-shot mb-4"
             data-morph-thumb={morphTarget ? "" : undefined}
@@ -88,7 +87,14 @@ export function ProjectCard({
         <p className="mt-3 max-w-prose text-sm leading-6 text-ink">
           {project.summary}
         </p>
-        <span className="mt-4 inline-flex min-h-11 items-center text-sm text-accent">
+        {textOnly && project.scope && project.scope.length > 0 ? (
+          <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5 text-sm leading-6 text-ink">
+            {project.scope.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : null}
+        <span className="mt-auto inline-flex min-h-11 items-center pt-4 text-sm text-accent">
           Open case study
         </span>
       </Link>

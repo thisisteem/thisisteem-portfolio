@@ -28,7 +28,7 @@ export const projects: Project[] = [
     summary:
       "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
     problem:
-      "Offline-first Flutter POS app for staff and admin. SQL/local storage, receipt printers, and barcode scanners. NDA: text only, no screens.",
+      "Offline-first Flutter POS app for staff and admin. SQL/local storage, receipt printers, and barcode scanners.",
     keyStack: ["Flutter", "Dart"],
     stack: ["Flutter", "Dart", "SQL"],
     scope: [
@@ -191,14 +191,6 @@ export const projects: Project[] = [
     images: [
       image(
         "sta-friends",
-        "promo-01-ios-store.webp",
-        "Store promo: one app, all services, with a phone showing the app home",
-        780,
-        1387,
-        { promo: true, chrome: "phone" },
-      ),
-      image(
-        "sta-friends",
         "promo-02-ios-store.webp",
         "Store promo: checklist of rubber price, selling, and articles with a tilted phone",
         780,
@@ -267,18 +259,18 @@ export const projects: Project[] = [
       image(
         "sta-backoffice",
         "01-login.webp",
-        "Back-office login in a browser mockup: WELCOME! SRI TRANG FRIENDS BACK OFFICE",
-        1863,
-        1178,
-        { promo: false, chrome: "plain" },
+        "Back-office login: WELCOME! SRI TRANG FRIENDS BACK OFFICE",
+        1723,
+        927,
+        { promo: false, chrome: "browser" },
       ),
       image(
         "sta-backoffice",
         "02-dashboard.webp",
         "Back-office dashboard: monthly performance tracking by zone, sidebar, summary cards, chart",
-        1863,
-        1178,
-        { promo: false, chrome: "plain" },
+        1723,
+        927,
+        { promo: false, chrome: "browser" },
       ),
     ],
     nda: false,

@@ -1,53 +1,68 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
-  type ComponentType,
-  type ReactNode,
+  type KeyboardEvent,
 } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ProjectImage } from "@/content/types";
+import type { ProjectLink, StaFriendsStoryStep } from "@/content/types";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { StaPhoneFrame } from "@/features/sta-friends/StaPhoneFrame";
 import { StaPlatformContext } from "@/features/sta-friends/platform-context";
 import {
   STA_PLATFORM_LABEL,
-  STA_PLATFORM_STACK_LABEL,
   STA_PLATFORMS,
   type StaPlatform,
 } from "@/features/sta-friends/platforms";
-import { playReloadWave } from "@/features/motion/reload-wave";
 
-const STA_DOWNLOADS_LABEL = "100K+ downloads";
-
-const DESKTOP_MQ = "(min-width: 1024px)";
 const REDUCE_MQ = "(prefers-reduced-motion: reduce)";
 
-const BOOT_SCRIPT = `(function(el){if(!el)return;el.setAttribute("data-mode",matchMedia("${DESKTOP_MQ}").matches?"desktop":"carousel");if(matchMedia("${REDUCE_MQ}").matches)el.setAttribute("data-reduced-motion","");})(document.currentScript.parentElement);`;
-
-type FrameProps = {
-  platform: StaPlatform;
-  stacked?: boolean;
-  children: ReactNode;
-};
-
 export function StaFriendsStory({
-  images,
-  stepTitles,
-  downloadsLabel,
-  children,
+  steps,
+  storeLinks,
 }: {
-  images: ProjectImage[];
-  stepTitles: string[];
-  downloadsLabel?: string;
-  children: ReactNode;
+  steps: StaFriendsStoryStep[];
+  storeLinks: ProjectLink[];
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(0);
+  const manualLockRef = useRef(false);
+  const lastScrollYRef = useRef(0);
   const [platform, setPlatform] = useState<StaPlatform>("ios");
-  const [hotSwap, setHotSwap] = useState(false);
-  const [Frame, setFrame] = useState<ComponentType<FrameProps> | null>(null);
+  const [active, setActive] = useState(0);
+  const [loadRest, setLoadRest] = useState(false);
+  const count = steps.length;
+
+  const matchingStore = useMemo(() => {
+    const wanted = platform === "ios" ? "App Store" : "Google Play";
+    return storeLinks.find((link) => link.label === wanted) ?? storeLinks[0];
+  }, [platform, storeLinks]);
+
+  const goTo = useCallback(
+    (index: number, fromManual = false) => {
+      const next = Math.max(0, Math.min(count - 1, index));
+      const changed = next !== activeRef.current;
+      activeRef.current = next;
+      setActive(next);
+      if (fromManual) {
+        manualLockRef.current = true;
+        lastScrollYRef.current = window.scrollY;
+      }
+      if (fromManual || next > 0) {
+        setLoadRest(true);
+      }
+      if (changed && next === count - 1) {
+        window.dispatchEvent(new Event("sta-case-complete"));
+      }
+    },
+    [count],
+  );
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) {
@@ -58,12 +73,10 @@ export function StaFriendsStory({
         if (!entries.some((entry) => entry.isIntersecting)) {
           return;
         }
-        void import("./PlatformFrame").then((mod) => {
-          setFrame(() => mod.PlatformFrame);
-        });
+        setLoadRest(true);
         io.disconnect();
       },
-      { rootMargin: "200px" },
+      { rootMargin: "240px" },
     );
     io.observe(root);
     return () => io.disconnect();
@@ -71,342 +84,223 @@ export function StaFriendsStory({
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) {
+    const section = document.getElementById("sta-friends-case-study");
+    if (!root || count === 0) {
       return;
     }
 
-    const steps = [...root.querySelectorAll<HTMLElement>("[data-sta-step]")];
-    const screens = [
-      ...root.querySelectorAll<HTMLElement>("[data-sta-screen]"),
-    ];
-    const dots = [...root.querySelectorAll<HTMLElement>("[data-sta-goto]")];
-    const prevBtn = root.querySelector<HTMLButtonElement>(
-      "[data-sta-dir='-1']",
-    );
-    const nextBtn = root.querySelector<HTMLButtonElement>("[data-sta-dir='1']");
-    const scroller = root.querySelector<HTMLElement>(".sta-steps-region");
-    if (!scroller || steps.length === 0) {
-      return;
-    }
-
-    const desktopMq = window.matchMedia(DESKTOP_MQ);
     const reduceMq = window.matchMedia(REDUCE_MQ);
-    const ratios = new Map<Element, number>();
-    let active = 0;
-    let ignoreIo = false;
-    let ignoreTimer = 0;
-    let io: IntersectionObserver | null = null;
-
-    const reduced = () =>
-      reduceMq.matches || root.hasAttribute("data-reduced-motion");
-
-    const syncMode = () => {
-      root.setAttribute(
-        "data-mode",
-        desktopMq.matches ? "desktop" : "carousel",
-      );
-      if (reduceMq.matches) {
-        root.setAttribute("data-reduced-motion", "");
-      } else {
-        root.removeAttribute("data-reduced-motion");
-      }
+    const syncReduced = () => {
+      root.toggleAttribute("data-reduced-motion", reduceMq.matches);
     };
 
-    const setActive = (index: number, scroll = false) => {
-      const next = Math.max(0, Math.min(steps.length - 1, index));
-      const changed = next !== active;
-      active = next;
-      root.dataset.active = String(next);
+    const indexFromScroll = () => {
+      if (!section) {
+        return activeRef.current;
+      }
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.58;
+      const end = vh * 0.22 - rect.height;
+      const span = start - end;
+      if (span <= 1) {
+        return 0;
+      }
+      const progress = (start - rect.top) / span;
+      const clamped = Math.max(0, Math.min(1, progress));
+      return Math.round(clamped * (count - 1));
+    };
 
-      steps.forEach((step, i) => {
-        step.classList.toggle("is-current", i === next);
-      });
-
-      screens.forEach((screen, i) => {
-        screen.classList.toggle("is-active", i === next);
-        if (i === next) {
-          screen.removeAttribute("aria-hidden");
-        } else {
-          screen.setAttribute("aria-hidden", "true");
+    let ticking = false;
+    const onScroll = () => {
+      if (reduceMq.matches || ticking) {
+        return;
+      }
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        if (
+          manualLockRef.current &&
+          Math.abs(y - lastScrollYRef.current) > 56
+        ) {
+          manualLockRef.current = false;
+        }
+        lastScrollYRef.current = y;
+        if (manualLockRef.current) {
+          return;
+        }
+        const next = indexFromScroll();
+        if (next !== activeRef.current) {
+          goTo(next);
         }
       });
-
-      if (changed && !reduced()) {
-        setHotSwap(true);
-        window.setTimeout(() => setHotSwap(false), 520);
-        const screen = root.querySelector<HTMLElement>(".sta-phone-screen");
-        if (screen) {
-          void playReloadWave(screen, { duration: 480, axis: "x", source: "sta" });
-        }
-      }
-
-      if (next === steps.length - 1) {
-        window.dispatchEvent(new Event("sta-case-complete"));
-      }
-
-      dots.forEach((dot, i) => {
-        if (i === next) {
-          dot.setAttribute("aria-current", "true");
-        } else {
-          dot.removeAttribute("aria-current");
-        }
-      });
-
-      if (prevBtn) {
-        prevBtn.disabled = next === 0;
-      }
-      if (nextBtn) {
-        nextBtn.disabled = next === steps.length - 1;
-      }
-
-      if (scroll) {
-        ignoreIo = true;
-        window.clearTimeout(ignoreTimer);
-        steps[next]?.scrollIntoView({
-          behavior: reduced() ? "auto" : "smooth",
-          block: desktopMq.matches ? "center" : "nearest",
-          inline: desktopMq.matches ? "nearest" : "start",
-        });
-        ignoreTimer = window.setTimeout(
-          () => {
-            ignoreIo = false;
-          },
-          reduced() ? 50 : 450,
-        );
-      }
     };
 
-    const bindIo = () => {
-      io?.disconnect();
-      ratios.clear();
-      io = new IntersectionObserver(
-        (entries) => {
-          if (ignoreIo) {
-            return;
-          }
-          for (const entry of entries) {
-            ratios.set(
-              entry.target,
-              entry.isIntersecting ? entry.intersectionRatio : 0,
-            );
-          }
-          let bestIndex = active;
-          let bestRatio = -1;
-          steps.forEach((step, i) => {
-            const ratio = ratios.get(step) ?? 0;
-            if (ratio > bestRatio) {
-              bestRatio = ratio;
-              bestIndex = i;
-            }
-          });
-          if (bestRatio > 0 && bestIndex !== active) {
-            setActive(bestIndex);
-          }
-        },
-        desktopMq.matches
-          ? {
-              root: null,
-              threshold: [0, 0.25, 0.5, 0.75, 1],
-              rootMargin: "-35% 0px -45% 0px",
-            }
-          : {
-              root: scroller,
-              threshold: [0.45, 0.6, 0.75],
-              rootMargin: "0px",
-            },
-      );
-      steps.forEach((step) => io?.observe(step));
-    };
-
-    const onClick = (event: MouseEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) {
-        return;
-      }
-      const dirBtn = target.closest<HTMLElement>("[data-sta-dir]");
-      if (dirBtn?.dataset.staDir) {
-        setActive(active + Number(dirBtn.dataset.staDir), true);
-        return;
-      }
-      const goto = target.closest<HTMLElement>("[data-sta-goto]");
-      if (goto?.dataset.staGoto) {
-        setActive(Number(goto.dataset.staGoto), true);
-      }
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
-        return;
-      }
-      if (!root.contains(document.activeElement)) {
-        return;
-      }
-      event.preventDefault();
-      setActive(active + (event.key === "ArrowRight" ? 1 : -1), true);
-    };
-
-    const onModeChange = () => {
-      syncMode();
-      bindIo();
-    };
-
-    syncMode();
-    setActive(0);
-    bindIo();
-    root.addEventListener("click", onClick);
-    root.addEventListener("keydown", onKeyDown);
-    desktopMq.addEventListener("change", onModeChange);
-    reduceMq.addEventListener("change", onModeChange);
+    syncReduced();
+    lastScrollYRef.current = window.scrollY;
+    if (!reduceMq.matches) {
+      goTo(indexFromScroll());
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
+    reduceMq.addEventListener("change", syncReduced);
 
     return () => {
-      io?.disconnect();
-      window.clearTimeout(ignoreTimer);
-      root.removeEventListener("click", onClick);
-      root.removeEventListener("keydown", onKeyDown);
-      desktopMq.removeEventListener("change", onModeChange);
-      reduceMq.removeEventListener("change", onModeChange);
+      window.removeEventListener("scroll", onScroll);
+      reduceMq.removeEventListener("change", syncReduced);
     };
-  }, [images.length]);
+  }, [count, goTo]);
 
-  const screen = (
-    <>
-      {images.map((image, index) => (
-        <span
-          key={image.src}
-          data-sta-screen=""
-          className={
-            index === 0 ? "sta-phone-img-wrap is-active" : "sta-phone-img-wrap"
-          }
-          aria-hidden={index === 0 ? undefined : true}
-        >
-          <Image
-            src={image.src}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
-            className="sta-phone-img"
-          />
-        </span>
-      ))}
-    </>
-  );
+  const onPlatformKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+      return;
+    }
+    event.preventDefault();
+    const current = STA_PLATFORMS.indexOf(
+      platform as (typeof STA_PLATFORMS)[number],
+    );
+    const delta = event.key === "ArrowRight" ? 1 : -1;
+    const next =
+      STA_PLATFORMS[
+        (current + delta + STA_PLATFORMS.length) % STA_PLATFORMS.length
+      ];
+    if (next) {
+      setPlatform(next);
+    }
+  };
+
+  const onScreenKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+      return;
+    }
+    event.preventDefault();
+    goTo(active + (event.key === "ArrowRight" ? 1 : -1), true);
+  };
+
+  const visibleSteps = loadRest ? steps : steps.slice(0, 1);
 
   return (
     <StaPlatformContext.Provider value={platform}>
       <div
         ref={rootRef}
         className="sta-story"
-        data-active="0"
+        role="region"
+        aria-label="STA Friends store promo preview"
+        data-active={String(active)}
         data-platform={platform}
-        suppressHydrationWarning
       >
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-        <div className="sta-rail">
-          <div className="sta-sticky">
-            <div className="sta-platform-row">
-              <div
-                className="sta-platforms"
-                role="group"
-                aria-label="Platform preview"
-              >
-                {STA_PLATFORMS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className="sta-platform-btn tap"
-                    aria-pressed={platform === item}
-                    onClick={() => setPlatform(item)}
-                  >
-                    {STA_PLATFORM_LABEL[item]}
-                  </button>
-                ))}
-              </div>
-              <p className="sta-platform-stack font-mono text-xs text-muted">
-                {STA_PLATFORM_STACK_LABEL}
-              </p>
-            </div>
-            <p className="sta-platform-kicker font-mono text-xs text-muted">
-              Mobile app with single code base
-            </p>
-            <div className="sta-phone-wrap">
-              {Frame ? (
-                <div className="sta-phone-stage">
-                  <div className="sta-phone-3d">
-                    <Frame platform={platform} stacked>
-                      {screen}
-                    </Frame>
-                  </div>
-                </div>
-              ) : (
-                <StaPhoneFrame
-                  stacked
-                  tilt
-                  downloads={Boolean(downloadsLabel)}
-                  platform={platform}
-                  downloadsValue={STA_DOWNLOADS_LABEL}
-                >
-                  {screen}
-                </StaPhoneFrame>
-              )}
-              {Frame ? (
-                <p className="sta-downloads sta-downloads--outside">
-                  <span className="sta-downloads-num">{STA_DOWNLOADS_LABEL}</span>
-                  <span className="sta-downloads-sub">on Google Play</span>
-                </p>
-              ) : null}
-              {hotSwap ? (
-                <span className="sta-reload-chip" aria-hidden="true">
-                  ↻ hot reload
-                </span>
-              ) : null}
-            </div>
-            <p className="sta-promo-label">Store promo</p>
-          </div>
-          <nav
-            className="sta-story-controls"
-            aria-label="STA Friends story steps"
-          >
-            <button
-              type="button"
-              className="sta-story-btn tap"
-              data-sta-dir="-1"
-              aria-label="Previous step"
-              disabled
-            >
-              <ChevronLeft className="size-5" aria-hidden="true" />
-            </button>
-            <div className="sta-story-dots">
-              {stepTitles.map((title, index) => (
-                <button
-                  key={title}
-                  type="button"
-                  className="sta-story-dot tap"
-                  data-sta-goto={String(index)}
-                  aria-label={`Show step ${index + 1}: ${title}`}
-                  aria-current={index === 0 ? "true" : undefined}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="sta-story-btn tap"
-              data-sta-dir="1"
-              aria-label="Next step"
-            >
-              <ChevronRight className="size-5" aria-hidden="true" />
-            </button>
-          </nav>
-        </div>
         <div
-          className="sta-steps-region"
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable-region-focusable
-          tabIndex={0}
-          role="region"
-          aria-label="STA Friends build steps"
+          className="sta-platforms"
+          role="group"
+          aria-label="Platform preview"
         >
-          <ol className="sta-steps">{children}</ol>
+          {STA_PLATFORMS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className="sta-platform-btn tap"
+              aria-pressed={platform === item}
+              onClick={() => setPlatform(item)}
+              onKeyDown={onPlatformKeyDown}
+            >
+              {STA_PLATFORM_LABEL[item]}
+            </button>
+          ))}
         </div>
+        <div className="sta-phone-wrap">
+          <StaPhoneFrame stacked tilt platform={platform}>
+            {visibleSteps.map((step, index) => (
+              <span
+                key={step.image.src}
+                data-sta-screen=""
+                className={
+                  index === active
+                    ? "sta-phone-img-wrap is-active"
+                    : "sta-phone-img-wrap"
+                }
+                aria-hidden={index === active ? undefined : true}
+              >
+                <Image
+                  src={step.image.src}
+                  alt={step.image.alt}
+                  width={step.image.width}
+                  height={step.image.height}
+                  sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
+                  className="sta-phone-img"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </span>
+            ))}
+          </StaPhoneFrame>
+          <button
+            type="button"
+            className="sta-screen-hit tap"
+            tabIndex={-1}
+            aria-label="Show next store promo"
+            disabled={active === count - 1}
+            onClick={() => goTo(active + 1, true)}
+            onKeyDown={onScreenKeyDown}
+          />
+        </div>
+        {matchingStore ? (
+          <div
+            className="sta-device-store"
+            data-sta-store={matchingStore.label}
+          >
+            <ButtonLink href={matchingStore.href} variant="secondary" external>
+              {matchingStore.label}
+            </ButtonLink>
+          </div>
+        ) : null}
+        <p className="sta-step-caption" aria-live="polite">
+          <span className="sta-step-caption-index" data-sta-caption-index="">
+            {active + 1} / {count}
+          </span>
+          <span data-sta-caption="">{steps[active]?.title}</span>
+        </p>
+        <p className="sta-promo-label">Store promo</p>
+        <nav
+          className="sta-story-controls"
+          aria-label="STA Friends store promo screens"
+        >
+          <button
+            type="button"
+            className="sta-story-btn tap"
+            data-sta-dir="-1"
+            aria-label="Previous screen"
+            disabled={active === 0}
+            onClick={() => goTo(active - 1, true)}
+            onKeyDown={onScreenKeyDown}
+          >
+            <ChevronLeft className="size-5" aria-hidden="true" />
+          </button>
+          <div className="sta-story-dots">
+            {steps.map((step, index) => (
+              <button
+                key={step.id}
+                type="button"
+                className="sta-story-dot tap"
+                data-sta-goto={String(index)}
+                aria-label={`Show screen ${index + 1}: ${step.title}`}
+                aria-current={index === active ? "true" : undefined}
+                onClick={() => goTo(index, true)}
+                onKeyDown={onScreenKeyDown}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="sta-story-btn tap"
+            data-sta-dir="1"
+            aria-label="Next screen"
+            disabled={active === count - 1}
+            onClick={() => goTo(active + 1, true)}
+            onKeyDown={onScreenKeyDown}
+          >
+            <ChevronRight className="size-5" aria-hidden="true" />
+          </button>
+        </nav>
       </div>
     </StaPlatformContext.Provider>
   );

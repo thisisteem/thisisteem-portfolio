@@ -49,12 +49,6 @@ export function CaseStudyBody({
         </p>
       </div>
 
-      {project.nda ? (
-        <p className="font-mono text-xs text-muted">
-          NDA — text only, no screens
-        </p>
-      ) : null}
-
       {project.scope && project.scope.length > 0 ? (
         <div>
           <Subheading className="font-mono text-xs text-accent">

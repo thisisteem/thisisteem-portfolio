@@ -115,5 +115,4 @@ export type StaFriendsStoryStep = {
   title: string;
   body: string;
   image: ProjectImage;
-  showStoreLinks: boolean;
 };
