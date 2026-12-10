@@ -2,37 +2,19 @@ import type { Activity, Experience } from "@/content/types";
 
 export const experience: Experience[] = [
   {
-    org: "CP Match",
-    role: "Mobile Developer (contract)",
-    period: "Jan 2026 – Dec 2026",
+    org: "University",
+    role: "Design and development",
+    stage: "KKU Computer Engineering",
     summary:
-      "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
-    nda: true,
-    job: "mobile-developer",
-    status: "running",
-  },
-  {
-    org: "Hugeman Consultant",
-    role: "Mobile Developer",
-    period: "Sep 2022 – Jan 2026",
-    summary:
-      "LightRemit, STA Friends, STA Back office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
+      "Khon Kaen University, B.Eng. Computer Engineering, second-class honors, GPA 3.44. Team of 1–2: Virtual Run KKU, Bioquest, Smart Farm, OKR System, and Dalyble.",
     nda: false,
-    job: "mobile-developer",
-    status: "passed",
-  },
-  {
-    org: "Freelance",
-    role: "Mobile and frontend developer",
-    summary:
-      "VM KKU, team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
-    nda: false,
-    job: "mobile-frontend",
+    job: "design-dev",
     status: "passed",
   },
   {
     org: "AI9",
     role: "Intern, fullstack",
+    stage: "Internship",
     summary:
       "TASANA, team internship: web app for creating and editing timed video subtitles.",
     nda: false,
@@ -40,13 +22,36 @@ export const experience: Experience[] = [
     status: "passed",
   },
   {
-    org: "University projects",
-    role: "Design and development",
+    org: "Freelance",
+    role: "Mobile and frontend developer",
+    stage: "VM KKU",
     summary:
-      "Team of 1–2. Virtual Run KKU, Bioquest, Smart Farm, OKR System, and Dalyble.",
+      "VM KKU, team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
     nda: false,
-    job: "design-dev",
+    job: "mobile-frontend",
     status: "passed",
+  },
+  {
+    org: "Hugeman Consultant",
+    role: "Mobile Developer",
+    period: "Sep 2022 – Jan 2026",
+    stage: "Sep 2022 – Jan 2026",
+    summary:
+      "LightRemit, STA Friends, STA Back office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
+    nda: false,
+    job: "mobile-developer",
+    status: "passed",
+  },
+  {
+    org: "CP Match",
+    role: "Mobile Developer (contract)",
+    period: "Jan 2026 – Dec 2026",
+    stage: "Jan 2026 – Dec 2026",
+    summary:
+      "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
+    nda: true,
+    job: "mobile-developer",
+    status: "running",
   },
 ];
 

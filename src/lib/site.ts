@@ -10,8 +10,8 @@ export const SITE_URL = configuredSiteUrl();
 export const SITE_NAME = "Chakphet Phachanawan";
 
 export const NAV_ITEMS = [
-  { href: "/#projects", label: "Work" },
   { href: "/#sta-friends-case-study", label: "STA Friends" },
+  { href: "/#projects", label: "Work" },
   { href: "/#experience", label: "Experience" },
   { href: "/#skills", label: "Skills" },
   { href: "/#contact", label: "Contact" },
