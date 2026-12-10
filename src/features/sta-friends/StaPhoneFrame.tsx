@@ -2,6 +2,11 @@
 
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
+import {
+  StaAndroidChrome,
+  StaBrowserChrome,
+  StaIosChrome,
+} from "@/features/sta-friends/StaDeviceChrome";
 import { useStaPlatform } from "@/features/sta-friends/platform-context";
 import type { StaPlatform } from "@/features/sta-friends/platforms";
 
@@ -29,19 +34,9 @@ export function StaPhoneFrame({
       data-widget-path="Scaffold › Stack › Device"
     >
       <div className="sta-phone-bezel">
-        {resolved === "ios" ? (
-          <span className="sta-phone-notch" aria-hidden="true" />
-        ) : null}
-        {resolved === "android" ? (
-          <span className="sta-phone-hole" aria-hidden="true" />
-        ) : null}
-        {resolved === "web" ? (
-          <div className="sta-browser-bar" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        ) : null}
+        {resolved === "ios" ? <StaIosChrome /> : null}
+        {resolved === "android" ? <StaAndroidChrome /> : null}
+        {resolved === "web" ? <StaBrowserChrome /> : null}
         <div
           className={clsx(
             "sta-phone-screen",
@@ -50,14 +45,6 @@ export function StaPhoneFrame({
         >
           {children}
         </div>
-        {downloads ? (
-          <p className="sta-downloads">
-            <span className="sta-downloads-num" data-count-up="">
-              {downloadsValue ?? "100K+ downloads"}
-            </span>
-            <span className="sta-downloads-sub">on Google Play</span>
-          </p>
-        ) : null}
       </div>
     </div>
   );
@@ -65,6 +52,14 @@ export function StaPhoneFrame({
   return (
     <div className="sta-phone-stage">
       {tilt ? <div className="sta-phone-3d">{phone}</div> : phone}
+      {downloads ? (
+        <p className="sta-downloads sta-downloads--outside">
+          <span className="sta-downloads-num" data-count-up="">
+            {downloadsValue ?? "100K+ downloads"}
+          </span>
+          <span className="sta-downloads-sub">on Google Play</span>
+        </p>
+      ) : null}
     </div>
   );
 }

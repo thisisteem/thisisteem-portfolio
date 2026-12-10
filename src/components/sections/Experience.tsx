@@ -55,7 +55,7 @@ export function Experience({
                       NDA — text only
                     </p>
                   ) : null}
-                  <p className="mt-3 max-w-prose text-sm leading-6 text-ink">
+                  <p className="pipeline-summary mt-3 max-w-prose text-sm leading-6 text-ink">
                     {role.summary}
                   </p>
                   {logs.length > 0 ? (

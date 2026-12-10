@@ -1,5 +1,6 @@
 const KEY = "hot-reload-eggs";
 const VIEW_KEY = "view";
+const HERO_SKIP_KEY = "hero-intro-skip";
 
 export const ISSUES = [
   { id: "sta", host: "sta-friends-case-study" },
@@ -125,6 +126,22 @@ export function readView(): SiteView | null {
 export function writeView(view: SiteView) {
   try {
     window.localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Ignore quota / private mode.
+  }
+}
+
+export function readHeroIntroSkip(): boolean {
+  try {
+    return window.sessionStorage.getItem(HERO_SKIP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function writeHeroIntroSkip() {
+  try {
+    window.sessionStorage.setItem(HERO_SKIP_KEY, "1");
   } catch {
     // Ignore quota / private mode.
   }

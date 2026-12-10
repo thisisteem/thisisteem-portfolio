@@ -6,7 +6,7 @@ export const experience: Experience[] = [
     role: "Design and development",
     stage: "KKU Computer Engineering",
     summary:
-      "Khon Kaen University, B.Eng. Computer Engineering, second-class honors, GPA 3.44. Team of 1–2: Virtual Run KKU, Bioquest, Smart Farm, OKR System, and Dalyble.",
+      "Khon Kaen University, B.Eng. Computer Engineering, second-class honors, GPA 3.44. Team projects: Bioquest, Smart Farm, OKR System, Dalyble, and Virtual Run KKU.",
     nda: false,
     job: "design-dev",
     status: "passed",
@@ -22,11 +22,11 @@ export const experience: Experience[] = [
     status: "passed",
   },
   {
-    org: "Freelance",
+    org: "VM KKU",
     role: "Mobile and frontend developer",
-    stage: "VM KKU",
+    stage: "Freelance",
     summary:
-      "VM KKU, team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
+      "Team project: pets, vaccines, vet appointments, and real-time vet chat. Published the app to the App Store and Google Play.",
     nda: false,
     job: "mobile-frontend",
     status: "passed",

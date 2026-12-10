@@ -112,14 +112,14 @@ export function getPipelineLogs(role: Experience): string[] {
     case "University":
       return [
         "✓ KKU Computer Engineering, second-class honors, GPA 3.44",
-        "✓ Virtual Run KKU, Bioquest, Smart Farm, OKR System, Dalyble",
+        "✓ Bioquest, Smart Farm, OKR System, Dalyble, Virtual Run KKU",
       ];
     case "AI9":
       return [
         "✓ TASANA, team internship",
         "✓ web app for creating and editing timed video subtitles",
       ];
-    case "Freelance":
+    case "VM KKU":
       return [
         "✓ publish VM KKU → App Store, Google Play",
         "✓ pets, vaccines, vet appointments, real-time vet chat",

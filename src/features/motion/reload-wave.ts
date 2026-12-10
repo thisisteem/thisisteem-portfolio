@@ -18,6 +18,12 @@ export function playReloadWave(
     return Promise.resolve();
   }
 
+  if (target.hasAttribute("data-hero")) {
+    dispatchReloadWave();
+    dispatchHotReload({ source: options.source ?? "wave" });
+    return Promise.resolve();
+  }
+
   const now = performance.now();
   if (now - lastWaveAt < MIN_GAP_MS) {
     return Promise.resolve();

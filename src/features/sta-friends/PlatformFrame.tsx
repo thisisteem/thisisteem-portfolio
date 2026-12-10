@@ -7,6 +7,11 @@ import {
   prefersReducedMotion,
   subscribeReducedMotion,
 } from "@/features/motion/prefers";
+import {
+  StaAndroidChrome,
+  StaBrowserChrome,
+  StaIosChrome,
+} from "@/features/sta-friends/StaDeviceChrome";
 import type { StaPlatform } from "@/features/sta-friends/platforms";
 
 export type { StaPlatform };
@@ -40,34 +45,9 @@ export function PlatformFrame({
         data-widget-path="Scaffold › Stack › Device"
       >
         <m.div layout transition={spring} className="sta-phone-bezel">
-          {platform === "ios" ? (
-            <m.span
-              layout
-              className="sta-phone-notch"
-              aria-hidden="true"
-              transition={spring}
-            />
-          ) : null}
-          {platform === "android" ? (
-            <m.span
-              layout
-              className="sta-phone-hole"
-              aria-hidden="true"
-              transition={spring}
-            />
-          ) : null}
-          {platform === "web" ? (
-            <m.div
-              layout
-              className="sta-browser-bar"
-              aria-hidden="true"
-              transition={spring}
-            >
-              <span />
-              <span />
-              <span />
-            </m.div>
-          ) : null}
+          {platform === "ios" ? <StaIosChrome /> : null}
+          {platform === "android" ? <StaAndroidChrome /> : null}
+          {platform === "web" ? <StaBrowserChrome /> : null}
           <div
             className={clsx(
               "sta-phone-screen",

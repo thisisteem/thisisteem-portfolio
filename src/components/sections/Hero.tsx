@@ -33,32 +33,33 @@ export function Hero({ profile }: { profile: Profile }) {
     <section
       id="hero"
       data-hero=""
-      data-hero-phase="idle"
+      data-hero-phase="boot"
       data-journey="hero"
       data-widget="Scaffold"
       data-widget-path="Scaffold"
       aria-labelledby="hero-heading"
       className="hero-section relative py-16 md:py-24"
     >
-      <div className="hero-run-log" aria-hidden="true">
-        <p className="hero-log-line" data-log="run">
-          $ flutter run -d chrome
-        </p>
-        <p className="hero-log-line" data-log="launch">
-          Launching lib/main.dart…
-        </p>
-        <p className="hero-log-line" data-log="reload">
-          Performing hot reload…
-        </p>
-        <p className="hero-log-line" data-log="done">
-          Reloaded 1 of 1 libraries in <span data-reload-ms>0ms</span>
-        </p>
-      </div>
       <span className="hero-wave" aria-hidden="true" />
       <Container>
-        <div className="mt-2 grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+        <div className="hero-layout mt-2 grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+          <div className="hero-run-log" aria-hidden="true">
+            <p className="hero-log-line" data-log="run">
+              $ flutter run -d chrome
+            </p>
+            <p className="hero-log-line" data-log="launch">
+              Launching lib/main.dart…
+            </p>
+            <p className="hero-log-line" data-log="reload">
+              Performing hot reload…
+            </p>
+            <p className="hero-log-line" data-log="done">
+              Reloaded 1 of 1 libraries in{" "}
+              <span data-reload-ms className="hero-reload-ms" />
+            </p>
+          </div>
           <div
-            className="hero-widget widget-outline w-40 shrink-0 p-2 md:w-48"
+            className="hero-photo-col hero-widget widget-outline w-40 shrink-0 p-2 md:w-48"
             data-widget="Image"
             data-widget-path="Scaffold › Column › Image"
           >
@@ -74,7 +75,7 @@ export function Hero({ profile }: { profile: Profile }) {
             />
           </div>
           <div
-            className="hero-widget relative"
+            className="hero-copy-col hero-widget relative"
             data-widget="Column"
             data-widget-path="Scaffold › Column"
           >
