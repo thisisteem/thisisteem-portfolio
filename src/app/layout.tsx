@@ -75,6 +75,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-dvh bg-navy font-display text-ink antialiased">
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="diff"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="wave"] .hero-run-log,html:not([data-reduced-motion]) [data-hero][data-hero-phase="reloaded"] .hero-run-log{opacity:1}html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .hero-widget,html:not([data-reduced-motion]) [data-hero][data-hero-phase="boot"] .widget-name,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .hero-widget,html:not([data-reduced-motion]) [data-hero][data-hero-phase="paint"] .widget-name{outline:1px solid #3ec8ff;outline-offset:2px;box-shadow:inset 0 0 0 3px rgb(201 180 74 / 0.22)}`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

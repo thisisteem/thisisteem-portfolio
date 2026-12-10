@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Activity, Experience as ExperienceRole } from "@/content/types";
 import { Section } from "@/components/ui/Section";
-import { clsx } from "clsx";
 import { getPipelineLogs } from "@/lib/content";
 
 export function Experience({
@@ -21,20 +20,19 @@ export function Experience({
       <div className="pipeline-run" data-pipeline="">
         <ol className="pipeline">
           {roles.map((role, index) => {
-            const state = role.status === "running" ? "running" : "passed";
             const logs = getPipelineLogs(role);
             return (
               <li
                 key={role.org}
                 data-stage={String(index)}
-                data-state={state}
+                data-state="queued"
                 className="pipeline-stage"
                 data-widget="Job"
                 data-widget-path={`Scaffold › Column › Pipeline › ${role.org}`}
               >
                 <div className="pipeline-rail" aria-hidden>
                   <span className="pipeline-line pipeline-line--before" />
-                  <span className={clsx("pipeline-node", `is-${state}`)} />
+                  <span className="pipeline-node is-queued" />
                   <span className="pipeline-line pipeline-line--after" />
                 </div>
                 <article className="widget-outline bg-navy-raised p-4 md:p-5">

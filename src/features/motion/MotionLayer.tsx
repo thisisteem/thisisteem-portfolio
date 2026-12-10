@@ -80,7 +80,7 @@ function setHeroPhase(hero: HTMLElement, phase: HeroPhase, ms?: number) {
   } else if (msNode && phase !== "reloaded") {
     msNode.textContent = "";
   }
-  if (phase === "paint" || phase === "idle") {
+  if (phase === "idle") {
     hero.removeAttribute("data-hero-replay");
   }
 }
@@ -171,12 +171,15 @@ export function MotionLayer() {
       ?.getAttribute("data-hero-phase");
     return phase === "idle" || phase === "reloaded";
   });
-  const [showRunPill, setShowRunPill] = useState(() => {
-    if (typeof window === "undefined") {
-      return true;
-    }
-    return !window.matchMedia("(max-width: 767px)").matches;
-  });
+  const showRunPill = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(min-width: 768px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => true,
+  );
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [reloaded, setReloaded] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
@@ -198,7 +201,8 @@ export function MotionLayer() {
     setIntroDone(true);
   }, []);
 
-  const runIntro = useCallback(() => {
+  const runIntro = useCallback((options: { replay?: boolean } = {}) => {
+    const replay = options.replay === true;
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     if (!hero || prefersReducedMotion() || window.location.hash !== "") {
       if (hero) {
@@ -212,14 +216,39 @@ export function MotionLayer() {
     introTimers.current = [];
     window.setTimeout(() => setIntroDone(false), 0);
     startedAt.current = performance.now();
-    const timeline = window.matchMedia("(max-width: 767px)").matches
-      ? MOBILE
-      : DESKTOP;
-    const axis = window.matchMedia("(max-width: 767px)").matches ? "y" : "x";
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const timeline = replay
+      ? mobile
+        ? [
+            { phase: "paint" as const, at: 0 },
+            { phase: "diff" as const, at: 500 },
+            { phase: "wave" as const, at: 850 },
+            { phase: "reloaded" as const, at: 1350 },
+            { phase: "idle" as const, at: 1750 },
+          ]
+        : [
+            { phase: "paint" as const, at: 0 },
+            { phase: "diff" as const, at: 600 },
+            { phase: "wave" as const, at: 1000 },
+            { phase: "reloaded" as const, at: 1600 },
+            { phase: "idle" as const, at: 2000 },
+          ]
+      : mobile
+        ? MOBILE
+        : DESKTOP;
+    const axis = mobile ? "y" : "x";
     hero.dataset.reloadAxis = axis;
-    hero.dataset.heroReplay = "";
-    resetHeroLog(hero);
-    setHeroPhase(hero, "boot");
+    if (replay) {
+      hero.dataset.heroReplay = "";
+      resetHeroLog(hero);
+      setHeroPhase(hero, "paint");
+    } else {
+      hero.removeAttribute("data-hero-replay");
+      if (hero.dataset.heroPhase !== "boot") {
+        resetHeroLog(hero);
+        setHeroPhase(hero, "boot");
+      }
+    }
 
     for (const step of timeline) {
       introTimers.current.push(
@@ -243,29 +272,6 @@ export function MotionLayer() {
   useEffect(() => {
     syncReducedMotionAttr();
     return subscribeReducedMotion(syncReducedMotionAttr);
-  }, []);
-
-  useEffect(() => {
-    if (!window.matchMedia("(max-width: 767px)").matches) {
-      return;
-    }
-    const hero = document.getElementById("hero");
-    if (!hero) {
-      return;
-    }
-    const syncPill = () => {
-      const phase = hero.dataset.heroPhase;
-      if (phase && phase !== "idle") {
-        setShowRunPill(false);
-      }
-    };
-    syncPill();
-    const observer = new MutationObserver(syncPill);
-    observer.observe(hero, {
-      attributes: true,
-      attributeFilter: ["data-hero-phase"],
-    });
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -306,7 +312,7 @@ export function MotionLayer() {
       const section = sectionInView();
       const hero = document.querySelector<HTMLElement>("[data-hero]");
       if (section?.dataset.hero !== undefined || section?.id === "hero") {
-        runIntro();
+        runIntro({ replay: true });
         return;
       }
       if (section) {
@@ -316,7 +322,7 @@ export function MotionLayer() {
           source: "manual",
         });
       } else if (hero) {
-        runIntro();
+        runIntro({ replay: true });
       }
     };
     window.addEventListener(REPLAY_HERO_EVENT, onReplay);
@@ -418,8 +424,6 @@ export function MotionLayer() {
         }
         if (best) {
           setStrip(best);
-          const mobile = window.matchMedia("(max-width: 767px)").matches;
-          setShowRunPill(!mobile || best.id !== "hero");
         }
       },
       {
@@ -433,7 +437,8 @@ export function MotionLayer() {
 
   useEffect(() => {
     const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
-    if (!pipeline) {
+    const section = document.getElementById("experience");
+    if (!pipeline || !section) {
       return;
     }
     const stages = [...pipeline.querySelectorAll<HTMLElement>("[data-stage]")];
@@ -447,78 +452,83 @@ export function MotionLayer() {
       pipeline.dataset.passed = "complete";
       return;
     }
-    const ratios = new Map<Element, number>();
-    let farthest = 0;
+
+    let passedCount = 0;
     let complete = false;
+    let started = false;
     let runningTimer = 0;
+
     const logDurationFor = (stage: HTMLElement) => {
       const lines = stage.querySelectorAll(".pipeline-log-line").length || 1;
       return lines * 90 + 420;
     };
-    const markComplete = () => {
-      complete = true;
-      window.clearTimeout(runningTimer);
-      stages.forEach((stage) => {
-        stage.dataset.state = "passed";
+
+    const applyStates = () => {
+      stages.forEach((stage, i) => {
+        if (i < passedCount) {
+          stage.dataset.state = "passed";
+        } else if (i === passedCount) {
+          stage.dataset.state = "running";
+        } else {
+          stage.dataset.state = "queued";
+        }
       });
-      pipeline.dataset.passed = "complete";
+      if (passedCount >= stages.length) {
+        complete = true;
+        pipeline.dataset.passed = "complete";
+      } else {
+        pipeline.dataset.passed = String(passedCount);
+      }
     };
-    const scheduleRunningPass = (index: number) => {
+
+    const advanceStage = () => {
       window.clearTimeout(runningTimer);
-      const stage = stages[index];
-      if (!stage || stage.dataset.state !== "running") {
+      if (complete || passedCount >= stages.length) {
+        if (passedCount >= stages.length) {
+          complete = true;
+          pipeline.dataset.passed = "complete";
+          stages.forEach((stage) => {
+            stage.dataset.state = "passed";
+          });
+        }
         return;
       }
+      applyStates();
+      const stage = stages[passedCount];
       runningTimer = window.setTimeout(() => {
-        if (complete || stage.dataset.state !== "running") {
+        passedCount += 1;
+        if (passedCount >= stages.length) {
+          complete = true;
+          stages.forEach((s) => {
+            s.dataset.state = "passed";
+          });
+          pipeline.dataset.passed = "complete";
           return;
         }
-        stage.dataset.state = "passed";
+        advanceStage();
       }, logDurationFor(stage));
     };
-    const io = new IntersectionObserver(
+
+    const sectionIo = new IntersectionObserver(
       (entries) => {
-        if (complete) {
+        if (complete || started) {
           return;
         }
-        for (const entry of entries) {
-          ratios.set(
-            entry.target,
-            entry.isIntersecting ? entry.intersectionRatio : 0,
-          );
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
         }
-        let current = farthest;
-        stages.forEach((stage, i) => {
-          if ((ratios.get(stage) ?? 0) > 0.12) {
-            current = Math.max(current, i);
-          }
-        });
-        farthest = Math.max(farthest, current);
-        if (farthest >= stages.length - 1) {
-          const last = stages[stages.length - 1];
-          if ((ratios.get(last) ?? 0) > 0.2) {
-            markComplete();
-            return;
-          }
-        }
-        stages.forEach((stage, i) => {
-          if (i < farthest) {
-            stage.dataset.state = "passed";
-          } else if (i === farthest) {
-            stage.dataset.state = "running";
-          } else {
-            stage.dataset.state = "queued";
-          }
-        });
-        pipeline.dataset.passed = String(farthest);
-        scheduleRunningPass(farthest);
+        started = true;
+        passedCount = 0;
+        advanceStage();
+        sectionIo.disconnect();
       },
-      { threshold: [0, 0.2, 0.35, 0.6, 1], rootMargin: "-20% 0px -30% 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -25% 0px" },
     );
-    stages.forEach((stage) => io.observe(stage));
+
+    sectionIo.observe(section);
     return () => {
       window.clearTimeout(runningTimer);
-      io.disconnect();
+      sectionIo.disconnect();
     };
   }, []);
 

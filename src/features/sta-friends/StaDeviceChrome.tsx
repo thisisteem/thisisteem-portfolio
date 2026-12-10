@@ -37,7 +37,7 @@ export function StaBrowserChrome() {
       <span className="sta-browser-dot sta-browser-dot--close" />
       <span className="sta-browser-dot sta-browser-dot--min" />
       <span className="sta-browser-dot sta-browser-dot--max" />
-      <span className="sta-browser-address">stafriends.app</span>
+      <span className="sta-browser-tab">STA Friends</span>
     </div>
   );
 }
