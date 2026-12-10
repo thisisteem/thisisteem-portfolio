@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Profile } from "@/content/types";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
+import { Teaser } from "@/components/ui/Teaser";
 
 export function Hero({ profile }: { profile: Profile }) {
   return (
@@ -14,10 +15,7 @@ export function Hero({ profile }: { profile: Profile }) {
       className="py-16 md:py-24"
     >
       <Container>
-        <p className="hero-widget w-fit font-mono text-xs text-accent">
-          app.hero
-        </p>
-        <div className="mt-6 grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+        <div className="mt-2 grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
           <div className="hero-widget widget-outline w-fit p-2">
             <Image
               src={profile.photo.src}
@@ -47,7 +45,7 @@ export function Hero({ profile }: { profile: Profile }) {
                 </span>
               </span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
+            <p className="hero-widget mt-6 max-w-xl text-base leading-7 text-ink md:text-lg">
               {profile.pitch}
             </p>
             <p className="hero-widget mt-4 w-fit font-mono text-sm text-muted">
@@ -71,6 +69,10 @@ export function Hero({ profile }: { profile: Profile }) {
             </div>
           </div>
         </div>
+        <p className="hero-hud mt-10 font-mono text-xs text-muted" aria-hidden>
+          state: layout boxes (debug paint)
+        </p>
+        <Teaser label="STA Friends" title="STA Friends" />
       </Container>
     </section>
   );

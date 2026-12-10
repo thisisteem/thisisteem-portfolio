@@ -20,6 +20,27 @@ function image(
 
 export const projects: Project[] = [
   {
+    slug: "cp-match",
+    title: "CP Match",
+    group: "work",
+    role: "Mobile Developer (contract)",
+    period: "Jan 2026 – Dec 2026",
+    summary:
+      "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
+    problem:
+      "Offline-first Flutter POS app for staff and admin. SQL/local storage, receipt printers, and barcode scanners. NDA: text only, no screens.",
+    keyStack: ["Flutter", "Dart"],
+    stack: ["Flutter", "Dart", "SQL"],
+    scope: [
+      "Staff and admin app.",
+      "SQL/local storage.",
+      "Receipt printers and barcode scanners.",
+    ],
+    links: [],
+    images: [],
+    nda: true,
+  },
+  {
     slug: "lightremit",
     title: "LightRemit",
     group: "work",
@@ -70,7 +91,7 @@ export const projects: Project[] = [
         "Home (dark theme): available balance, TOP-UP / WITHDRAW, exchange-rate check THB to INR",
         339,
         702,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "lightremit",
@@ -78,7 +99,7 @@ export const projects: Project[] = [
         "Confirm Transaction: receiver details, receive amount, payment breakdown",
         329,
         682,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "lightremit",
@@ -86,7 +107,7 @@ export const projects: Project[] = [
         "Thank you screen with deposit QR code, validity time, and bank details",
         329,
         682,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
     ],
     nda: false,
@@ -166,6 +187,7 @@ export const projects: Project[] = [
         href: "https://apps.apple.com/co/app/sta-friends/id1455817578",
       },
     ],
+    featured: true,
     images: [
       image(
         "sta-friends",
@@ -348,7 +370,7 @@ export const projects: Project[] = [
         "Login: VM KKU logo, welcome copy, sign in with Facebook / Google / Line",
         780,
         1643,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "vm-kku",
@@ -356,7 +378,7 @@ export const projects: Project[] = [
         "Pet survey question 6/10: how often do you bathe your pet",
         780,
         1643,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "vm-kku",
@@ -364,7 +386,7 @@ export const projects: Project[] = [
         "Pet list with pet cards and bottom navigation",
         780,
         1643,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
     ],
     nda: false,
@@ -410,7 +432,7 @@ export const projects: Project[] = [
         "Splash / sign-in: KKU Virtual Run, sign in with Facebook / Google / admin",
         780,
         1643,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "virtual-run-kku",
@@ -418,7 +440,7 @@ export const projects: Project[] = [
         "Home: user stats and news/event cards",
         780,
         1688,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "virtual-run-kku",
@@ -426,7 +448,7 @@ export const projects: Project[] = [
         "Run history: event details and mapped route",
         780,
         1688,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
       image(
         "virtual-run-kku",
@@ -434,7 +456,7 @@ export const projects: Project[] = [
         "Running activities: event cards and event detail panel",
         780,
         1688,
-        { promo: false, chrome: "plain" },
+        { promo: false, chrome: "phone" },
       ),
     ],
     nda: false,

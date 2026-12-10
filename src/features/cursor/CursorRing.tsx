@@ -35,15 +35,28 @@ function inspectSize(node: EventTarget | null) {
   if (!document.documentElement.hasAttribute("data-debug-paint")) {
     return null;
   }
-  const rect = node.getBoundingClientRect();
-  return { w: Math.round(rect.width), h: Math.round(rect.height) };
+  const named = node.closest<HTMLElement>("[data-inspect]");
+  const target = named ?? (node instanceof HTMLElement ? node : null);
+  if (!target) {
+    return null;
+  }
+  const rect = target.getBoundingClientRect();
+  return {
+    name: named?.dataset.inspect ?? "Box",
+    w: Math.round(rect.width),
+    h: Math.round(rect.height),
+  };
 }
 
 export function CursorRing() {
   const ringRef = useRef<HTMLDivElement>(null);
   const inspectRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<RingMode>("default");
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [size, setSize] = useState<{
+    name: string;
+    w: number;
+    h: number;
+  } | null>(null);
   const [ripples, setRipples] = useState<
     { id: number; x: number; y: number }[]
   >([]);
@@ -127,7 +140,7 @@ export function CursorRing() {
         className="cursor-inspect"
         hidden={!size || mode === "hidden"}
       >
-        {size ? `${size.w}×${size.h}` : null}
+        {size ? `${size.name} ${size.w}×${size.h}` : null}
       </div>
       {ripples.map((ripple) => (
         <span

@@ -81,11 +81,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <noscript>
           <style>{`
-            .hero-skip, .status-strip, .cursor-root, .egg-term, .egg-toasts, .egg-bug, .egg-hud, .egg-hud-menu { display: none !important; }
+            .hero-skip, .status-strip, .cursor-root, .egg-term, .egg-toasts, .egg-bug, .egg-hud, .egg-hud-menu, .mascot-slot, .seam-bolt, .morph-ghost, .egg-confetti, .hero-hud { display: none !important; }
             main > section.is-pending { transform: none !important; }
             [data-hero][data-hero-phase] .hero-name-a,
             [data-hero][data-hero-phase] .hero-name-b { transform: none !important; }
             [data-hero][data-hero-phase] .hero-widget { outline: none !important; box-shadow: none !important; }
+            [data-hero] .widget-outline::before, [data-hero] .widget-outline::after { content: none !important; }
           `}</style>
         </noscript>
         <a href="#main" className="skip-link">

@@ -30,7 +30,7 @@ export const profile: Profile = {
     label: "Download CV",
   },
   ctas: [
-    { href: "#projects", label: "View work", kind: "primary" },
+    { href: "#sta-friends-case-study", label: "View work", kind: "primary" },
     { href: "/cv.pdf", label: "Download CV", kind: "secondary" },
     { href: "/resume", label: "Quick view", kind: "ghost" },
   ],

@@ -34,6 +34,7 @@ export type Project = {
   links: ProjectLink[];
   images: ProjectImage[];
   nda: boolean;
+  featured?: boolean;
 };
 
 export type ProfileCta = {
@@ -78,6 +79,7 @@ export type Experience = {
   org: string;
   role: string;
   period?: string;
+  stage?: string;
   summary: string;
   nda: boolean;
   job: string;

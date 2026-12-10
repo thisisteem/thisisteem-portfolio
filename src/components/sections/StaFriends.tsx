@@ -16,19 +16,18 @@ export function StaFriends({
     <Section
       id="sta-friends-case-study"
       title="STA Friends"
-      kicker="feature.sta_friends"
+      kicker="Featured case study"
+      teaser={{ label: "Other projects", title: "Selected projects" }}
     >
-      {project.client ? (
-        <p className="max-w-prose text-sm text-muted">
-          {project.summary} Client: {project.client}.
-        </p>
-      ) : (
-        <p className="max-w-prose text-sm text-muted">{project.summary}</p>
-      )}
+      <p className="max-w-prose text-sm text-muted">
+        {project.summary}
+        {project.client ? ` · ${project.client}` : null}
+      </p>
 
       <StaFriendsStory
         images={steps.map((step) => step.image)}
         stepTitles={steps.map((step) => step.title)}
+        downloadsLabel={project.outcome}
       >
         {steps.map((step, index) => (
           <li
@@ -38,7 +37,7 @@ export function StaFriends({
             className="sta-step"
           >
             <figure className="sta-step-figure">
-              <StaPhoneFrame>
+              <StaPhoneFrame downloads={index === 0}>
                 <Image
                   src={step.image.src}
                   alt={step.image.alt}
@@ -52,8 +51,7 @@ export function StaFriends({
             </figure>
             <div className="sta-step-copy">
               <p className="font-mono text-xs text-accent">
-                {String(index + 1).padStart(2, "0")} /{" "}
-                {String(steps.length).padStart(2, "0")}
+                {index + 1}. {step.title}
               </p>
               <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">
                 {step.title}
@@ -61,26 +59,27 @@ export function StaFriends({
               <p className="mt-4 max-w-prose text-base leading-7 text-ink">
                 {step.body}
               </p>
-              {step.showStoreLinks ? (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {project.links.map((link) => (
-                    <ButtonLink
-                      key={link.href}
-                      href={link.href}
-                      variant="secondary"
-                      external
-                    >
-                      {link.label}
-                    </ButtonLink>
-                  ))}
-                </div>
-              ) : null}
             </div>
           </li>
         ))}
       </StaFriendsStory>
 
-      <div className="mt-10">
+      {project.links.length > 0 ? (
+        <div className="mt-8 flex flex-wrap gap-3">
+          {project.links.map((link, index) => (
+            <ButtonLink
+              key={link.href}
+              href={link.href}
+              variant={index === 0 ? "primary" : "secondary"}
+              external
+            >
+              {link.label}
+            </ButtonLink>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="mt-6">
         <ButtonLink
           href={`/projects/${project.slug}`}
           variant="ghost"

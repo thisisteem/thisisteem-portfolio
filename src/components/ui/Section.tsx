@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
+import { Teaser } from "@/components/ui/Teaser";
 
 export function Section({
   id,
   title,
   kicker,
+  teaser,
   children,
 }: {
   id: string;
   title: string;
   kicker?: string;
+  teaser?: { label: string; title: string };
   children: ReactNode;
 }) {
   const headingId = `${id}-heading`;
@@ -32,6 +35,7 @@ export function Section({
           {title}
         </h2>
         <div className="mt-8">{children}</div>
+        {teaser ? <Teaser label={teaser.label} title={teaser.title} /> : null}
       </Container>
     </section>
   );

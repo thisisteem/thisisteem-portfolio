@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Mail } from "lucide-react";
 import type { Profile } from "@/content/types";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -21,22 +22,39 @@ function LinkedInIcon() {
 
 export function Contact({ profile }: { profile: Profile }) {
   return (
-    <Section id="contact" title="Contact" kicker="release">
-      <div className="widget-outline bg-navy-raised p-6 md:p-10">
-        <p className="font-mono text-sm text-accent">{profile.releaseLine}</p>
-        <h3 className="mt-4 font-display text-2xl font-semibold text-ink md:text-3xl">
-          {profile.name}
-        </h3>
-        <p className="mt-2 text-muted">{profile.role}</p>
-        <p className="mt-2 font-mono text-sm text-muted">
-          {profile.availability}
-        </p>
+    <Section id="contact" title="Release" kicker="v2027.1">
+      <div className="release-card widget-outline mx-auto flex max-w-2xl flex-col items-center bg-navy-raised p-6 text-center md:p-10">
+        <p className="release-tag font-mono text-sm text-on-accent">v2027.1</p>
+        <div className="mt-8 flex flex-col items-center gap-6 md:flex-row md:text-left">
+          <Image
+            src={profile.photo.src}
+            alt={profile.photo.alt}
+            width={profile.photo.width}
+            height={profile.photo.height}
+            sizes="112px"
+            className="size-28 object-cover"
+          />
+          <div>
+            <h3 className="font-display text-2xl font-semibold text-ink md:text-3xl">
+              {profile.name}
+            </h3>
+            <p className="mt-2 text-muted">{profile.role}</p>
+            <p className="mt-2 font-mono text-sm text-ink">
+              {profile.availability}
+            </p>
+          </div>
+        </div>
         <div className="mt-8">
-          <ButtonLink href={profile.cv.href} variant="primary" download>
+          <ButtonLink
+            href={profile.cv.href}
+            variant="primary"
+            download
+            className="release-cv px-8 text-base"
+          >
             {profile.cv.label}
           </ButtonLink>
         </div>
-        <ul className="mt-8 flex flex-wrap gap-3">
+        <ul className="mt-8 flex flex-wrap justify-center gap-3">
           <li>
             <ButtonLink href={`mailto:${profile.email}`} variant="ghost">
               <Mail className="size-4" aria-hidden="true" />
@@ -44,15 +62,15 @@ export function Contact({ profile }: { profile: Profile }) {
             </ButtonLink>
           </li>
           <li>
-            <ButtonLink href={profile.linkedin.href} variant="ghost" external>
-              <LinkedInIcon />
-              {profile.linkedin.label}
-            </ButtonLink>
-          </li>
-          <li>
             <ButtonLink href={profile.github.href} variant="ghost" external>
               <GitHubIcon />
               {profile.github.label}
+            </ButtonLink>
+          </li>
+          <li>
+            <ButtonLink href={profile.linkedin.href} variant="ghost" external>
+              <LinkedInIcon />
+              {profile.linkedin.label}
             </ButtonLink>
           </li>
         </ul>

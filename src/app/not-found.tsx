@@ -29,7 +29,7 @@ export default function NotFound() {
           <ButtonLink href="/" variant="primary">
             Back to home
           </ButtonLink>
-          <ButtonLink href="/#projects" variant="ghost">
+          <ButtonLink href="/#sta-friends-case-study" variant="ghost">
             View work
           </ButtonLink>
         </div>

@@ -52,6 +52,7 @@ export function Eggs({
   const [debugPaint, setDebugPaint] = useState(false);
   const [pixel, setPixel] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [burst, setBurst] = useState(false);
   const [Term, setTerm] = useState<ComponentType<TerminalProps> | null>(null);
   const toastKey = useRef(0);
   const konami = useRef<string[]>([]);
@@ -78,6 +79,10 @@ export function Eggs({
       toastKey.current += 1;
       const key = toastKey.current;
       setToasts((current) => [...current, { key, id }]);
+      if (id === "release-build") {
+        setBurst(true);
+        window.setTimeout(() => setBurst(false), 2800);
+      }
       window.setTimeout(() => {
         dismissToast(key);
       }, TOAST_MS);
@@ -149,9 +154,11 @@ export function Eggs({
       "data-pixel",
       save.extras && pixel,
     );
+    document.documentElement.toggleAttribute("data-extras-off", !save.extras);
     return () => {
       document.documentElement.removeAttribute("data-debug-paint");
       document.documentElement.removeAttribute("data-pixel");
+      document.documentElement.removeAttribute("data-extras-off");
     };
   }, [save.extras, debugPaint, pixel]);
 
@@ -160,10 +167,14 @@ export function Eggs({
     if (!slot) {
       return;
     }
-    const show =
-      !save.extras || save.bugs.length > 0 || save.unlocked.length > 0;
-    slot.hidden = !show;
+    slot.hidden = false;
   }, [save]);
+
+  useEffect(() => {
+    const onCase = () => unlock("case-study");
+    window.addEventListener("sta-case-complete", onCase);
+    return () => window.removeEventListener("sta-case-complete", onCase);
+  }, [unlock]);
 
   useEffect(() => {
     if (!termOpen) {
@@ -241,8 +252,6 @@ export function Eggs({
     [setExtras, toggleDebugPaint, togglePixel, unlock],
   );
 
-  const showHud =
-    !save.extras || save.bugs.length > 0 || save.unlocked.length > 0;
   const slot = document.getElementById("egg-slot");
 
   return (
@@ -262,6 +271,7 @@ export function Eggs({
                 data-bug={bug.id}
                 data-found={found ? "" : undefined}
                 className={`egg-bug egg-bug--${bug.id} tap`}
+                data-inspect="Bug"
                 onClick={() => squash(bug.id)}
               >
                 <span className="egg-bug-mark" aria-hidden="true" />
@@ -274,25 +284,24 @@ export function Eggs({
           })
         : null}
 
-      {showHud && slot
+      {slot
         ? createPortal(
             save.extras ? (
               <details className="egg-hud-menu">
                 <summary
                   className="tap egg-hud-summary"
                   aria-live="polite"
-                  aria-label={`Bugs found, ${save.bugs.length} of ${BUGS.length}`}
+                  aria-label={
+                    save.bugs.length > 0
+                      ? `Bugs fixed, ${save.bugs.length} of ${BUGS.length}`
+                      : "Debug paint and extras"
+                  }
                 >
-                  bugs {save.bugs.length}/{BUGS.length}
+                  {save.bugs.length > 0
+                    ? `Bugs fixed ${save.bugs.length}/${BUGS.length}`
+                    : "Debug paint"}
                 </summary>
                 <div className="egg-hud-panel">
-                  <button
-                    type="button"
-                    className="tap egg-hud-item"
-                    onClick={() => setTermOpen(true)}
-                  >
-                    Terminal
-                  </button>
                   <button
                     type="button"
                     className="tap egg-hud-item"
@@ -300,6 +309,13 @@ export function Eggs({
                     onClick={() => toggleDebugPaint(!debugPaint)}
                   >
                     Debug paint {debugPaint ? "on" : "off"}
+                  </button>
+                  <button
+                    type="button"
+                    className="tap egg-hud-item"
+                    onClick={() => setTermOpen(true)}
+                  >
+                    Terminal
                   </button>
                   <button
                     type="button"
@@ -354,6 +370,14 @@ export function Eggs({
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {save.extras && burst ? (
+        <div className="egg-confetti no-print" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => (
+            <span key={i} className="egg-confetti-dot" />
+          ))}
+        </div>
       ) : null}
 
       {save.extras && termOpen && Term ? (

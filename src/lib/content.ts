@@ -39,7 +39,9 @@ export function getProject(slug: string): Project | undefined {
 export function getProjectGroups(): ProjectGroup[] {
   return GROUP_ORDER.map((group) => ({
     ...group,
-    projects: projects.filter((project) => project.group === group.id),
+    projects: projects.filter(
+      (project) => project.group === group.id && !project.featured,
+    ),
   }));
 }
 
@@ -76,6 +78,10 @@ export function getStaFriendsStory(): {
 
 export function getExperience(): Experience[] {
   return experience;
+}
+
+export function getResumeExperience(): Experience[] {
+  return [...experience].reverse();
 }
 
 export function getActivities(): Activity[] {

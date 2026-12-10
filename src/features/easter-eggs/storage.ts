@@ -1,13 +1,13 @@
 const KEY = "hot-reload-eggs";
 
 export const BUGS = [
-  { id: "hero", host: "hero" },
-  { id: "projects", host: "projects" },
   { id: "sta", host: "sta-friends-case-study" },
-  { id: "experience", host: "experience" },
+  { id: "proj", host: "projects" },
+  { id: "dlg", host: "case-dialog-bug-host" },
+  { id: "exp1", host: "experience" },
+  { id: "exp2", host: "experience" },
   { id: "skills", host: "skills" },
-  { id: "education", host: "education" },
-  { id: "contact", host: "contact" },
+  { id: "rel", host: "contact" },
 ] as const;
 
 export type BugId = (typeof BUGS)[number]["id"];
@@ -36,6 +36,10 @@ export const ACHIEVEMENTS = {
   "debug-paint": {
     title: "Debug paint",
     body: "Inspector overlays on.",
+  },
+  "case-study": {
+    title: "Case study",
+    body: "Finished the STA Friends chapters.",
   },
 } as const;
 
