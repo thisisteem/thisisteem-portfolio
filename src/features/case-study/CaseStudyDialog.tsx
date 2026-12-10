@@ -190,7 +190,6 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
             <CaseStudyBody project={project} headingId="case-study-title" />
           </div>
         ) : null}
-        <span id="case-dialog-bug-host" className="case-dialog-bug-host" />
       </div>
     </dialog>
   );

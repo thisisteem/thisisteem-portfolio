@@ -1,5 +1,6 @@
 "use client";
 
+import { Bug, Check } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { burstConfetti } from "@/features/motion/confetti";
@@ -74,7 +75,17 @@ export function LintHunt({ ready }: { ready: boolean }) {
     [commit, unlock],
   );
 
-  const remaining = ISSUES.length - save.issues.length;
+  const remaining = Math.max(0, ISSUES.length - save.issues.length);
+
+  function issueCountLabel(count: number) {
+    if (count === 0) {
+      return "No issues found!";
+    }
+    if (count === 1) {
+      return "1 issue";
+    }
+    return `${count} issues`;
+  }
   const slot =
     typeof document !== "undefined"
       ? document.getElementById("issue-slot")
@@ -93,7 +104,7 @@ export function LintHunt({ ready }: { ready: boolean }) {
               data-remaining={String(remaining)}
               aria-live="polite"
             >
-              {remaining === 0 ? "No issues found!" : `${remaining} issues`}
+              {issueCountLabel(remaining)}
             </span>,
             slot,
           )
@@ -115,7 +126,16 @@ export function LintHunt({ ready }: { ready: boolean }) {
             data-no-ink=""
             onClick={() => fix(issue.id, host)}
           >
-            <span className="lint-squiggle" aria-hidden="true" />
+            <span
+              className={`lint-bug-marker${found ? " lint-bug-marker--found" : ""}`}
+              aria-hidden="true"
+            >
+              {found ? (
+                <Check strokeWidth={2.5} className="lint-bug-icon" />
+              ) : (
+                <Bug strokeWidth={2.25} className="lint-bug-icon" />
+              )}
+            </span>
             <span className="sr-only">
               {found
                 ? `Fixed lint issue ${n} of ${ISSUES.length}`

@@ -113,7 +113,24 @@ test.describe("motion toys", () => {
     await issue.click();
     await expect(page.locator(".issue-count")).toHaveAttribute(
       "data-remaining",
-      "6",
+      "2",
+    );
+    await expect(page.locator(".issue-count")).toHaveText("2 issues");
+  });
+
+  test("lint counter uses singular at one remaining", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "hot-reload-eggs",
+        JSON.stringify({ issues: ["sta", "exp1"], unlocked: [] }),
+      );
+    });
+    await page.goto("/", { waitUntil: "load" });
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".issue-count")).toHaveText("1 issue");
+    await expect(page.locator(".issue-count")).toHaveAttribute(
+      "data-remaining",
+      "1",
     );
   });
 });
