@@ -397,12 +397,15 @@ header {
   min-height: 48vh;
   align-content: center;
   padding-block: 3rem;
-  opacity: 0.45;
-  transition: opacity 300ms ease;
 }
 
-.sta-story[data-mode="desktop"] .sta-step.is-current {
-  opacity: 1;
+.sta-story[data-mode="desktop"] .sta-step-copy {
+  border-left: 3px solid var(--color-line);
+  padding-left: 1rem;
+}
+
+.sta-story[data-mode="desktop"] .sta-step.is-current .sta-step-copy {
+  border-left-color: var(--color-accent);
 }
 
 .sta-story[data-mode="desktop"] .sta-step:first-child {
@@ -1370,11 +1373,9 @@ main > section.is-in .skills-group:nth-child(3) {
 
 @keyframes chip-in {
   from {
-    opacity: 0.4;
     transform: translateY(6px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
