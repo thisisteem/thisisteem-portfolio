@@ -190,7 +190,21 @@ export function sectionInView(): HTMLElement | null {
       best = section;
     }
   }
-  return best ?? sections[0] ?? null;
+  if (best) {
+    return best;
+  }
+
+  let bestVisible = 0;
+  for (const section of sections) {
+    const rect = section.getBoundingClientRect();
+    const visible =
+      Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    if (visible > bestVisible) {
+      bestVisible = visible;
+      best = section;
+    }
+  }
+  return bestVisible > 0 ? best : null;
 }
 
 export function tokenizeHeading(heading: HTMLElement) {

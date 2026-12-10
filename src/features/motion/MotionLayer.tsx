@@ -30,6 +30,7 @@ import {
   clearMorphGhosts,
   morphPhoneToThumb,
 } from "@/features/motion/morph-ghost";
+import { playHotReload } from "@/features/motion/hot-reload";
 import {
   playHeadingReload,
   playReloadWave,
@@ -215,8 +216,7 @@ export function MotionLayer() {
     setIntroDone(true);
   }, []);
 
-  const runIntro = useCallback((options: { replay?: boolean } = {}) => {
-    const replay = options.replay === true;
+  const runIntro = useCallback(() => {
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     if (!hero || prefersReducedMotion() || window.location.hash !== "") {
       if (hero) {
@@ -230,38 +230,13 @@ export function MotionLayer() {
     introTimers.current = [];
     window.setTimeout(() => setIntroDone(false), 0);
     const mobile = window.matchMedia("(max-width: 767px)").matches;
-    const timeline = replay
-      ? mobile
-        ? [
-            { phase: "paint" as const, at: 0 },
-            { phase: "diff" as const, at: 380 },
-            { phase: "wave" as const, at: 680 },
-            { phase: "reloaded" as const, at: 980 },
-            { phase: "idle" as const, at: 1200 },
-          ]
-        : [
-            { phase: "paint" as const, at: 0 },
-            { phase: "diff" as const, at: 360 },
-            { phase: "wave" as const, at: 560 },
-            { phase: "reloaded" as const, at: 900 },
-            { phase: "idle" as const, at: 1200 },
-          ]
-      : mobile
-        ? MOBILE
-        : DESKTOP;
+    const timeline = mobile ? MOBILE : DESKTOP;
     const axis = mobile ? "y" : "x";
     hero.dataset.reloadAxis = axis;
-    if (replay) {
-      hero.dataset.heroReplay = "";
+    hero.removeAttribute("data-hero-replay");
+    if (hero.dataset.heroPhase !== "boot") {
       resetHeroLog(hero);
-      hero.dataset.heroReplayAt = String(performance.now());
-      setHeroPhase(hero, "paint");
-    } else {
-      hero.removeAttribute("data-hero-replay");
-      if (hero.dataset.heroPhase !== "boot") {
-        resetHeroLog(hero);
-        setHeroPhase(hero, "boot");
-      }
+      setHeroPhase(hero, "boot");
     }
 
     for (const step of timeline) {
@@ -324,28 +299,15 @@ export function MotionLayer() {
 
   useEffect(() => {
     const onReplay = () => {
-      if (prefersReducedMotion()) {
-        return;
-      }
       const section = sectionInView();
-      const hero = document.querySelector<HTMLElement>("[data-hero]");
-      if (section?.dataset.hero !== undefined || section?.id === "hero") {
-        runIntro({ replay: true });
+      if (!section) {
         return;
       }
-      if (section) {
-        playHeadingReload(section);
-        void playReloadWave(section, {
-          axis: window.matchMedia("(max-width: 767px)").matches ? "y" : "x",
-          source: "manual",
-        });
-      } else if (hero) {
-        runIntro({ replay: true });
-      }
+      void playHotReload(section, { source: "manual" });
     };
     window.addEventListener(REPLAY_HERO_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_HERO_EVENT, onReplay);
-  }, [runIntro]);
+  }, []);
 
   useEffect(() => {
     const sections = [
@@ -663,11 +625,12 @@ export function MotionLayer() {
       }
       if (key === "r") {
         event.preventDefault();
+        event.stopPropagation();
         dispatchReplayHero();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
   useEffect(() => {
