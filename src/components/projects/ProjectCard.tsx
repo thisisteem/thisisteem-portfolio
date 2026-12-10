@@ -23,7 +23,7 @@ export function ProjectCard({
         data-inspect="Card"
         data-widget="ProjectCard"
         data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
-        className="project-card widget-outline scroll-mt-8 bg-navy-raised p-3"
+        className="project-card widget-outline elev-2 scroll-mt-8 bg-navy-raised p-3"
       >
         <Link
           href={href}
@@ -57,7 +57,7 @@ export function ProjectCard({
       data-inspect="Card"
       data-widget="ProjectCard"
       data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
-      className="project-card widget-outline h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
+      className="project-card widget-outline elev-2 h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
     >
       <Link
         href={href}

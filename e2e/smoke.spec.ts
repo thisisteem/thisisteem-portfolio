@@ -50,6 +50,26 @@ test.describe("layout", () => {
     await page.goto("/projects/sta-friends", { waitUntil: "load" });
     await expectNoHorizontalOverflow(page);
   });
+
+  test("no horizontal overflow at 390px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "load" });
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+test.describe("visual layers", () => {
+  test("background layer is decorative and non-interactive", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "load" });
+    const bg = page.locator(".site-bg");
+    await expect(bg).toHaveCount(1);
+    await expect(bg).toHaveAttribute("aria-hidden", "true");
+    await expect(bg).toHaveCSS("pointer-events", "none");
+    await expect(bg).toHaveCSS("position", "fixed");
+    await expect(page.locator(".section-surface").first()).toBeVisible();
+  });
 });
 
 test.describe("case study dialog", () => {

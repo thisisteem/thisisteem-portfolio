@@ -2,8 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Sora } from "next/font/google";
 import type { ReactNode } from "react";
 import { Header } from "@/components/ui/Header";
+import { SiteBackground } from "@/components/ui/SiteBackground";
 import { getEducation, getProfile } from "@/lib/content";
-import { HERO_CRITICAL_CSS, HERO_DOC_BOOT_SCRIPT } from "@/lib/hero-critical-css";
+import {
+  HERO_CRITICAL_CSS,
+  HERO_DOC_BOOT_SCRIPT,
+} from "@/lib/hero-critical-css";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -105,6 +109,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <SiteBackground />
         <Header name={profile.name} />
         {children}
       </body>

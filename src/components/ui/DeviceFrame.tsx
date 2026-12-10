@@ -17,7 +17,7 @@ export function DeviceFrame({
     return (
       <div
         className={clsx(
-          "relative mx-auto bg-navy-raised",
+          "device-frame relative mx-auto bg-navy-raised",
           compact
             ? "w-[88px] rounded-[1.15rem] border-2 border-line p-1"
             : "w-[140px] rounded-[1.5rem] border-2 border-line p-1.5 md:w-[160px]",
@@ -46,7 +46,7 @@ export function DeviceFrame({
     return (
       <div
         className={clsx(
-          "overflow-hidden border border-line bg-navy-raised",
+          "device-frame overflow-hidden border border-line bg-navy-raised",
           compact ? "rounded-sm" : "rounded-md",
         )}
       >
@@ -72,7 +72,7 @@ export function DeviceFrame({
   }
 
   return (
-    <div className="overflow-hidden border border-line bg-navy-mid">
+    <div className="device-frame overflow-hidden border border-line bg-navy-mid">
       {children}
     </div>
   );
