@@ -2,6 +2,7 @@ export function SiteBackground() {
   return (
     <div className="site-bg no-print" aria-hidden="true">
       <div className="site-bg-grid" />
+      <div className="site-bg-pointer-halo" />
       <div className="site-bg-grid-lit" />
       <div className="site-bg-par site-bg-par--a">
         <div className="site-bg-lean" data-bg-lean="a">

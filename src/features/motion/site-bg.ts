@@ -1,7 +1,7 @@
 const FINE = "(hover: hover) and (pointer: fine)";
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const LERP = 0.065;
-const MAX = 36;
+const MAX = 48;
 const IDLE2 = 0.04;
 
 function leanFactor(id: string | undefined) {

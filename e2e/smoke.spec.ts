@@ -149,8 +149,8 @@ test.describe("background motion", () => {
       /translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/,
     );
     expect(match).not.toBeNull();
-    expect(Math.abs(Number(match?.[1]))).toBeLessThanOrEqual(40);
-    expect(Math.abs(Number(match?.[2]))).toBeLessThanOrEqual(40);
+    expect(Math.abs(Number(match?.[1]))).toBeLessThanOrEqual(48);
+    expect(Math.abs(Number(match?.[2]))).toBeLessThanOrEqual(48);
     await expect(page.locator(".cursor-root")).toHaveCount(0);
   });
 
