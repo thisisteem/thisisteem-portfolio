@@ -1,9 +1,10 @@
 "use client";
 
+import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { HOT_RELOAD_EVENT } from "@/features/motion/events";
 
-export function FlutterCounter() {
+export function FlutterCounter({ className }: { className?: string }) {
   const [count, setCount] = useState(0);
   const [preserved, setPreserved] = useState(false);
   const countRef = useRef(0);
@@ -26,7 +27,7 @@ export function FlutterCounter() {
 
   return (
     <div
-      className="flutter-counter"
+      className={clsx("flutter-counter hero-widget", className)}
       data-widget="Counter"
       data-widget-path="Scaffold › Stack › Counter"
     >

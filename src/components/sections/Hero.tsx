@@ -143,7 +143,7 @@ export function Hero({ profile }: { profile: Profile }) {
             </div>
           </div>
         </div>
-        <FlutterCounter />
+        <FlutterCounter className="hero-counter-widget hero-widget" />
         <Teaser label="STA Friends" title="STA Friends" />
       </Container>
       <script dangerouslySetInnerHTML={{ __html: HERO_PHASE_SYNC_SCRIPT }} />

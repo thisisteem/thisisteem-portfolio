@@ -34,6 +34,7 @@ export function Header({ name }: { name: string }) {
             {name}
           </Link>
           <ViewSwitch />
+          <span id="run-pill-slot" className="run-pill-slot" aria-hidden="true" />
           <span id="issue-slot" className="hidden min-[480px]:inline-flex" />
           <span
             id="hud-slot"

@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { createPortal } from "react-dom";
 import { burstConfetti } from "@/features/motion/confetti";
 import {
   DEBUG_PAINT_EVENT,
@@ -57,20 +58,20 @@ type HeroPhase = "boot" | "paint" | "diff" | "wave" | "reloaded" | "idle";
 
 const DESKTOP: { phase: HeroPhase; at: number }[] = [
   { phase: "boot", at: 0 },
-  { phase: "paint", at: 300 },
-  { phase: "diff", at: 900 },
-  { phase: "wave", at: 1300 },
-  { phase: "reloaded", at: 1900 },
-  { phase: "idle", at: 2400 },
+  { phase: "paint", at: 180 },
+  { phase: "diff", at: 520 },
+  { phase: "wave", at: 880 },
+  { phase: "reloaded", at: 1500 },
+  { phase: "idle", at: 1680 },
 ];
 
 const MOBILE: { phase: HeroPhase; at: number }[] = [
   { phase: "boot", at: 0 },
-  { phase: "paint", at: 250 },
-  { phase: "diff", at: 750 },
-  { phase: "wave", at: 1100 },
-  { phase: "reloaded", at: 1600 },
-  { phase: "idle", at: 2000 },
+  { phase: "paint", at: 160 },
+  { phase: "diff", at: 480 },
+  { phase: "wave", at: 820 },
+  { phase: "reloaded", at: 1500 },
+  { phase: "idle", at: 1680 },
 ];
 
 function setHeroPhase(hero: HTMLElement, phase: HeroPhase, ms?: number) {
@@ -179,13 +180,14 @@ export function MotionLayer() {
   });
   const showRunPill = useSyncExternalStore(
     (onChange) => {
-      const mq = window.matchMedia("(min-width: 768px)");
+      const mq = window.matchMedia("(min-width: 1280px)");
       mq.addEventListener("change", onChange);
       return () => mq.removeEventListener("change", onChange);
     },
-    () => window.matchMedia("(min-width: 768px)").matches,
-    () => true,
+    () => window.matchMedia("(min-width: 1280px)").matches,
+    () => false,
   );
+  const [runPillSlot, setRunPillSlot] = useState<HTMLElement | null>(null);
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [reloaded, setReloaded] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
@@ -227,17 +229,17 @@ export function MotionLayer() {
       ? mobile
         ? [
             { phase: "paint" as const, at: 0 },
-            { phase: "diff" as const, at: 500 },
-            { phase: "wave" as const, at: 850 },
-            { phase: "reloaded" as const, at: 1350 },
-            { phase: "idle" as const, at: 1750 },
+            { phase: "diff" as const, at: 380 },
+            { phase: "wave" as const, at: 680 },
+            { phase: "reloaded" as const, at: 1200 },
+            { phase: "idle" as const, at: 1380 },
           ]
         : [
             { phase: "paint" as const, at: 0 },
-            { phase: "diff" as const, at: 600 },
-            { phase: "wave" as const, at: 1000 },
-            { phase: "reloaded" as const, at: 1600 },
-            { phase: "idle" as const, at: 2000 },
+            { phase: "diff" as const, at: 420 },
+            { phase: "wave" as const, at: 720 },
+            { phase: "reloaded" as const, at: 1200 },
+            { phase: "idle" as const, at: 1380 },
           ]
       : mobile
         ? MOBILE
@@ -446,69 +448,11 @@ export function MotionLayer() {
   }, []);
 
   useEffect(() => {
-    if (!showRunPill || !strip) {
-      return;
-    }
-    const pill = document.querySelector<HTMLElement>(".run-pill");
-    if (!pill) {
-      return;
-    }
-  const blockSelector =
-      "main .project-card, main .skills-group, main .pipeline-stage, main .sta-phone-wrap, main .btn, main a.tap, main button.tap";
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = pill.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) {
-        pill.removeAttribute("data-occluded");
-        return;
-      }
-      const points = [
-        [rect.left + rect.width * 0.5, rect.top + rect.height * 0.5],
-        [rect.left + 4, rect.bottom - 4],
-        [rect.right - 4, rect.bottom - 4],
-      ] as const;
-      let occluded = false;
-      for (const [x, y] of points) {
-        const stack = document.elementsFromPoint(x, y);
-        for (const el of stack) {
-          if (el === pill || pill.contains(el)) {
-            break;
-          }
-          if (
-            el instanceof HTMLElement &&
-            (el.matches(blockSelector) || el.closest(blockSelector))
-          ) {
-            occluded = true;
-            break;
-          }
-        }
-        if (occluded) {
-          break;
-        }
-      }
-      if (occluded) {
-        pill.setAttribute("data-occluded", "");
-      } else {
-        pill.removeAttribute("data-occluded");
-      }
-    };
-    const schedule = () => {
-      if (frame) {
-        return;
-      }
-      frame = window.requestAnimationFrame(update);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.cancelAnimationFrame(frame);
-      pill.removeAttribute("data-occluded");
-    };
-  }, [showRunPill, strip]);
+    const id = window.setTimeout(() => {
+      setRunPillSlot(document.getElementById("run-pill-slot"));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
@@ -731,26 +675,32 @@ export function MotionLayer() {
         </button>
       ) : null}
 
-      {strip && showRunPill ? (
-        <div className="run-pill no-print" aria-hidden="true">
-          <span
-            className="run-pill-dot"
-            data-reloaded={reloaded ? "" : undefined}
-          />
-          <span className="run-pill-label">
-            {reloaded ? "Reloaded" : strip.label}
-          </span>
-          <span className="run-pill-track">
-            <span
-              className="run-pill-bar"
-              style={{ width: `${(strip.step / strip.total) * 100}%` }}
-            />
-          </span>
-          <span className="run-pill-count">
-            {strip.step}/{strip.total}
-          </span>
-        </div>
-      ) : null}
+      {strip && showRunPill && runPillSlot
+        ? createPortal(
+            <div
+              className="run-pill run-pill--docked no-print"
+              aria-hidden="true"
+            >
+              <span
+                className="run-pill-dot"
+                data-reloaded={reloaded ? "" : undefined}
+              />
+              <span className="run-pill-label">
+                {reloaded ? "Reloaded" : strip.label}
+              </span>
+              <span className="run-pill-track">
+                <span
+                  className="run-pill-bar"
+                  style={{ width: `${(strip.step / strip.total) * 100}%` }}
+                />
+              </span>
+              <span className="run-pill-count">
+                {strip.step}/{strip.total}
+              </span>
+            </div>,
+            runPillSlot,
+          )
+        : null}
 
       <LintHunt ready={lintReady} />
     </>
