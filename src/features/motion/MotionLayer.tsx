@@ -26,6 +26,7 @@ import {
   subscribeReducedMotion,
   syncReducedMotionAttr,
 } from "@/features/motion/prefers";
+import { clearMorphGhosts, morphPhoneToThumb } from "@/features/motion/morph-ghost";
 import {
   playHeadingReload,
   playReloadWave,
@@ -151,49 +152,6 @@ function subscribeIntro(onChange: () => void) {
     motion.removeEventListener("change", onChange);
     window.removeEventListener("hashchange", onChange);
   };
-}
-
-function morphPhoneToThumb() {
-  const phone = document.querySelector<HTMLElement>(".sta-phone-screen");
-  const thumb = document.querySelector<HTMLElement>("[data-morph-thumb]");
-  if (!phone || !thumb || prefersReducedMotion()) {
-    return;
-  }
-  const from = phone.getBoundingClientRect();
-  const to = thumb.getBoundingClientRect();
-  if (from.width < 8 || to.width < 8) {
-    return;
-  }
-  const ghost = document.createElement("div");
-  ghost.className = "morph-ghost";
-  ghost.setAttribute("aria-hidden", "true");
-  ghost.style.left = `${from.left}px`;
-  ghost.style.top = `${from.top}px`;
-  ghost.style.width = `${from.width}px`;
-  ghost.style.height = `${from.height}px`;
-  const img = phone.querySelector("img");
-  if (img) {
-    const clone = img.cloneNode(true) as HTMLImageElement;
-    clone.removeAttribute("sizes");
-    ghost.append(clone);
-  }
-  document.body.append(ghost);
-  const dx = to.left - from.left;
-  const dy = to.top - from.top;
-  const sx = to.width / from.width;
-  const sy = to.height / from.height;
-  window.requestAnimationFrame(() => {
-    ghost.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
-    ghost.style.opacity = "0.2";
-  });
-  window.setTimeout(() => ghost.remove(), SEAM_MS);
-}
-
-function sizeCards() {
-  document.querySelectorAll<HTMLElement>(".project-card").forEach((card) => {
-    const rect = card.getBoundingClientRect();
-    card.dataset.sizeLabel = `${Math.round(rect.width)}×${Math.round(rect.height)}`;
-  });
 }
 
 export function MotionLayer() {
@@ -694,16 +652,13 @@ export function MotionLayer() {
   useEffect(() => bindInkRipple(), []);
 
   useEffect(() => {
-    sizeCards();
-    const onEnter = (event: PointerEvent) => {
-      const card = (event.target as Element | null)?.closest?.(".project-card");
-      if (card instanceof HTMLElement) {
-        const rect = card.getBoundingClientRect();
-        card.dataset.sizeLabel = `${Math.round(rect.width)}×${Math.round(rect.height)}`;
-      }
+    const onNavigate = () => clearMorphGhosts();
+    window.addEventListener("hashchange", onNavigate);
+    window.addEventListener("popstate", onNavigate);
+    return () => {
+      window.removeEventListener("hashchange", onNavigate);
+      window.removeEventListener("popstate", onNavigate);
     };
-    document.addEventListener("pointerover", onEnter);
-    return () => document.removeEventListener("pointerover", onEnter);
   }, []);
 
   return (
