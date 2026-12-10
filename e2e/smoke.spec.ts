@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { getProjectSlugs } from "../src/lib/content";
 import {
@@ -5,6 +7,19 @@ import {
   expectNoAxeViolations,
   expectNoHorizontalOverflow,
 } from "./a11y";
+
+function htmlFiles(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...htmlFiles(path));
+    } else if (entry.name.endsWith(".html")) {
+      files.push(path);
+    }
+  }
+  return files;
+}
 
 const slugs = getProjectSlugs();
 
@@ -64,10 +79,13 @@ test.describe("layout", () => {
     await page.goto("/", { waitUntil: "load" });
 
     const contentInsetLeft = (selector: string) =>
-      page.locator(selector).first().evaluate((el) => {
-        const rect = el.getBoundingClientRect();
-        return rect.left + parseFloat(getComputedStyle(el).paddingLeft);
-      });
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.left + parseFloat(getComputedStyle(el).paddingLeft);
+        });
 
     const brandLeft = await page
       .locator(".site-brand")
@@ -145,9 +163,7 @@ test.describe("background motion", () => {
       .locator('[data-bg-lean="a"]')
       .evaluate((el) => el.style.transform);
     expect(lean).toContain("translate3d");
-    const match = lean.match(
-      /translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/,
-    );
+    const match = lean.match(/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/);
     expect(match).not.toBeNull();
     expect(Math.abs(Number(match?.[1]))).toBeLessThanOrEqual(48);
     expect(Math.abs(Number(match?.[2]))).toBeLessThanOrEqual(48);
@@ -343,5 +359,152 @@ test.describe("axe", () => {
     await page.keyboard.press("Escape");
     await page.locator("[data-lint-issue]").first().waitFor({ timeout: 8_000 });
     await expectNoAxeViolations(page);
+  });
+});
+
+test.describe("STA Friends device", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("iOS/Android toggle switches chrome and store link", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await page.keyboard.press("Escape");
+    await page.locator("#sta-friends-case-study").scrollIntoViewIfNeeded();
+
+    const ios = page.getByRole("button", { name: "iOS", exact: true });
+    const android = page.getByRole("button", { name: "Android", exact: true });
+    await expect(ios).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".sta-phone--ios")).toHaveCount(1);
+    await expect(page.locator(".sta-dynamic-island")).toBeVisible();
+    await expect(
+      page.locator("[data-sta-store='App Store'] a"),
+    ).toHaveAttribute("href", /apps\.apple\.com/);
+
+    await android.click();
+    await expect(android).toHaveAttribute("aria-pressed", "true");
+    await expect(ios).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".sta-phone--android")).toHaveCount(1);
+    await expect(page.locator(".sta-android-nav")).toBeVisible();
+    await expect(
+      page.locator("[data-sta-store='Google Play'] a"),
+    ).toHaveAttribute("href", /play\.google\.com/);
+
+    await ios.click();
+    await expect(ios).toHaveAttribute("aria-pressed", "true");
+    await ios.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(android).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".sta-phone--android")).toHaveCount(1);
+  });
+
+  test("manual controls step through store promo screens", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await page.keyboard.press("Escape");
+    await page.locator("#sta-friends-case-study").scrollIntoViewIfNeeded();
+
+    const story = page.locator(".sta-story");
+    await expect(story).toHaveAttribute("data-active", /0|1|2|3/);
+    await page.getByRole("button", { name: "Show screen 1:" }).click();
+    await expect(story).toHaveAttribute("data-active", "0");
+    await expect(page.locator("[data-sta-caption]")).toHaveText(
+      "Prices, selling, and articles",
+    );
+
+    await page.getByRole("button", { name: "Next screen" }).click();
+    await expect(story).toHaveAttribute("data-active", "1");
+    await expect(page.locator("[data-sta-caption]")).toHaveText(
+      "Rubber price chart",
+    );
+
+    await page.getByRole("button", { name: "Next screen" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(story).toHaveAttribute("data-active", "2");
+    await expect(page.locator("[data-sta-caption]")).toHaveText(
+      "Rubber sell flow",
+    );
+
+    await page.getByRole("button", { name: "Show screen 4:" }).click();
+    await expect(story).toHaveAttribute("data-active", "3");
+    await expect(page.locator("[data-sta-caption]")).toHaveText(
+      "Delivery appointment and status",
+    );
+    await expect(
+      page.getByRole("button", { name: "Next screen" }),
+    ).toBeDisabled();
+  });
+});
+
+test.describe("Experience pipeline", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("re-run button replays from queued and keeps height", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.goto("/", { waitUntil: "load" });
+    await page.keyboard.press("Escape");
+    const experience = page.locator("#experience");
+    await experience.evaluate((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    const pipeline = page.locator("[data-pipeline]");
+    await expect(pipeline).toHaveAttribute("data-pipeline-live", "");
+    await expect(pipeline).toHaveAttribute("data-header-state", "complete", {
+      timeout: 20_000,
+    });
+
+    const rerun = page.getByRole("button", { name: "Re-run pipeline" });
+    await expect(rerun).toBeVisible();
+    await expect(rerun).toHaveAttribute("aria-disabled", "false");
+    const heightBefore = await experience.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+
+    await rerun.click();
+    await expect(pipeline).toHaveAttribute("data-header-state", "running");
+    await expect(page.locator("[data-stage='0']")).toHaveAttribute(
+      "data-state",
+      /queued|running/,
+    );
+    const heightDuring = await experience.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    expect(Math.abs(heightDuring - heightBefore)).toBeLessThanOrEqual(8);
+
+    await rerun.focus();
+    await expect(rerun).toHaveAttribute("aria-disabled", "true");
+    await expect(rerun).toBeFocused();
+    await expect(pipeline).toHaveAttribute("data-header-state", "complete", {
+      timeout: 20_000,
+    });
+    await expect(rerun).toHaveAttribute("aria-disabled", "false");
+    await expect(rerun).toBeFocused();
+  });
+});
+
+test.describe("content rules", () => {
+  test("built HTML has no NDA or WePOS wording", async ({ page }) => {
+    for (const file of htmlFiles("out")) {
+      const html = readFileSync(file, "utf8");
+      expect(html, file).not.toMatch(/\bNDA\b/);
+      expect(html, file).not.toMatch(/WePOS/i);
+      expect(html, file).not.toMatch(/"nda"\s*:/);
+    }
+
+    for (const path of ["/", "/resume", "/projects/cp-match"]) {
+      await page.goto(path, { waitUntil: "load" });
+      const html = await page.content();
+      expect(html, path).not.toMatch(/\bNDA\b/);
+      expect(html, path).not.toMatch(/WePOS/i);
+      expect(html, path).not.toMatch(/"nda"\s*:/);
+    }
+  });
+
+  test("STA Friends gallery omits the nested phone promo", async ({ page }) => {
+    await page.goto("/projects/sta-friends", { waitUntil: "load" });
+    await expect(page.locator("img[src*='promo-01']")).toHaveCount(0);
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator("img[src*='promo-01']")).toHaveCount(0);
   });
 });

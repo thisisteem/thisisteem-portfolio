@@ -69,7 +69,6 @@ export function getStaFriendsStory(): {
       title: step.title,
       body: step.body,
       image,
-      showStoreLinks: step.showStoreLinks,
     };
   });
   return { project, steps };

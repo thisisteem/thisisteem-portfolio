@@ -26,7 +26,10 @@ import {
   subscribeReducedMotion,
   syncReducedMotionAttr,
 } from "@/features/motion/prefers";
-import { clearMorphGhosts, morphPhoneToThumb } from "@/features/motion/morph-ghost";
+import {
+  clearMorphGhosts,
+  morphPhoneToThumb,
+} from "@/features/motion/morph-ghost";
 import {
   playHeadingReload,
   playReloadWave,
@@ -101,7 +104,10 @@ function scheduleHeroDoneLog(hero: HTMLElement) {
     ? Number(hero.dataset.heroReplayAt)
     : 0;
   window.setTimeout(() => {
-    if (hero.dataset.heroPhase !== "reloaded" && hero.dataset.heroPhase !== "idle") {
+    if (
+      hero.dataset.heroPhase !== "reloaded" &&
+      hero.dataset.heroPhase !== "idle"
+    ) {
       return;
     }
     const msNode = hero.querySelector("[data-reload-ms]");
@@ -466,9 +472,16 @@ export function MotionLayer() {
     }
     pipeline.dataset.pipelineLive = "";
 
+    const rerunBtn = pipeline.querySelector<HTMLButtonElement>(
+      "[data-pipeline-rerun]",
+    );
+
     const markComplete = () => {
       setPipelineComplete(true);
       pipeline.dataset.headerState = "complete";
+      if (rerunBtn && !prefersReducedMotion()) {
+        rerunBtn.setAttribute("aria-disabled", "false");
+      }
     };
 
     let passedCount = 0;
@@ -478,7 +491,15 @@ export function MotionLayer() {
 
     const logDurationFor = (stage: HTMLElement) => {
       const lines = stage.querySelectorAll(".pipeline-log-line").length || 1;
-      return lines * 90 + 420;
+      return Math.round((lines * 90 + 420) * 2.25);
+    };
+
+    const setRerunEnabled = (enabled: boolean) => {
+      if (!rerunBtn) {
+        return;
+      }
+      const locked = !enabled || prefersReducedMotion();
+      rerunBtn.setAttribute("aria-disabled", locked ? "true" : "false");
     };
 
     const applyStates = () => {
@@ -530,8 +551,8 @@ export function MotionLayer() {
       }, logDurationFor(stage));
     };
 
-    const beginPipeline = () => {
-      if (started || complete) {
+    const beginPipeline = (replay = false) => {
+      if (!replay && (started || complete)) {
         return;
       }
       started = true;
@@ -541,11 +562,34 @@ export function MotionLayer() {
         });
         pipeline.dataset.passed = "complete";
         markComplete();
+        setRerunEnabled(false);
         return;
       }
+      complete = false;
       passedCount = 0;
+      setPipelineComplete(false);
+      setRerunEnabled(false);
+      pipeline.dataset.passed = "0";
       pipeline.dataset.headerState = "running";
+      stages.forEach((stage) => {
+        stage.dataset.state = "queued";
+      });
       advanceStage();
+    };
+
+    const onRerun = () => {
+      if (
+        rerunBtn?.getAttribute("aria-disabled") === "true" &&
+        !prefersReducedMotion()
+      ) {
+        return;
+      }
+      if (prefersReducedMotion()) {
+        beginPipeline(true);
+        return;
+      }
+      window.clearTimeout(runningTimer);
+      beginPipeline(true);
     };
 
     const sectionIo = new IntersectionObserver(
@@ -560,9 +604,11 @@ export function MotionLayer() {
     );
 
     sectionIo.observe(section);
+    rerunBtn?.addEventListener("click", onRerun);
     return () => {
       window.clearTimeout(runningTimer);
       sectionIo.disconnect();
+      rerunBtn?.removeEventListener("click", onRerun);
     };
   }, []);
 

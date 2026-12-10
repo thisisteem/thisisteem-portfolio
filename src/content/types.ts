@@ -33,7 +33,6 @@ export type Project = {
   features?: string[];
   links: ProjectLink[];
   images: ProjectImage[];
-  nda: boolean;
   featured?: boolean;
 };
 
@@ -81,7 +80,6 @@ export type Experience = {
   period?: string;
   stage?: string;
   summary: string;
-  nda: boolean;
   job: string;
   status: ExperienceStatus;
 };
@@ -115,5 +113,4 @@ export type StaFriendsStoryStep = {
   title: string;
   body: string;
   image: ProjectImage;
-  showStoreLinks: boolean;
 };
