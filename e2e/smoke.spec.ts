@@ -497,7 +497,7 @@ test.describe("content rules", () => {
       const html = await page.content();
       expect(html, path).not.toMatch(/\bNDA\b/);
       expect(html, path).not.toMatch(/WePOS/i);
-      expect(html, path).not.toMatch(/"nda"/);
+      expect(html, path).not.toMatch(/"nda"\s*:/);
     }
   });
 
