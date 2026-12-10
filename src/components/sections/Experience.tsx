@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import type { Activity, Experience as ExperienceRole } from "@/content/types";
 import { Section } from "@/components/ui/Section";
-import { clsx } from "clsx";
+import { getPipelineLogs } from "@/lib/content";
 
 export function Experience({
   roles,
@@ -16,47 +17,67 @@ export function Experience({
       kicker="ci.pipeline"
       teaser={{ label: "Skills", title: "Skills" }}
     >
-      <ol className="pipeline" data-pipeline="">
-        {roles.map((role, index) => {
-          const state = role.status === "running" ? "running" : "passed";
-          return (
-            <li
-              key={role.org}
-              data-stage={String(index)}
-              data-state={state}
-              className="pipeline-stage"
-            >
-              <div className="pipeline-rail" aria-hidden>
-                <span className="pipeline-line pipeline-line--before" />
-                <span className={clsx("pipeline-node", `is-${state}`)} />
-                <span className="pipeline-line pipeline-line--after" />
-              </div>
-              <article className="widget-outline bg-navy-raised p-4 md:p-5">
-                <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
-                  {role.org}
-                </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {role.stage ?? role.role}
-                </p>
-                {role.period && role.stage !== role.period ? (
-                  <p className="mt-1 font-mono text-xs text-muted">
-                    {role.period}
+      <div className="pipeline-run" data-pipeline="">
+        <ol className="pipeline">
+          {roles.map((role, index) => {
+            const logs = getPipelineLogs(role);
+            return (
+              <li
+                key={role.org}
+                data-stage={String(index)}
+                data-state="queued"
+                className="pipeline-stage"
+                data-widget="Job"
+                data-widget-path={`Scaffold › Column › Pipeline › ${role.org}`}
+              >
+                <div className="pipeline-rail" aria-hidden>
+                  <span className="pipeline-line pipeline-line--before" />
+                  <span className="pipeline-node is-queued" />
+                  <span className="pipeline-line pipeline-line--after" />
+                </div>
+                <article className="widget-outline bg-navy-raised p-4 md:p-5">
+                  <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
+                    {role.org}
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">
+                    {role.stage ?? role.role}
                   </p>
-                ) : null}
-                <p className="pipeline-state mt-2 font-mono text-xs text-muted" />
-                {role.nda ? (
-                  <p className="mt-1 font-mono text-xs text-muted">
-                    NDA — text only
+                  {role.period && role.stage !== role.period ? (
+                    <p className="mt-1 font-mono text-xs text-muted">
+                      {role.period}
+                    </p>
+                  ) : null}
+                  <p className="pipeline-state mt-2 font-mono text-xs text-muted" />
+                  {role.nda ? (
+                    <p className="mt-1 font-mono text-xs text-muted">
+                      NDA — text only
+                    </p>
+                  ) : null}
+                  <p className="pipeline-summary mt-3 max-w-prose text-sm leading-6 text-ink">
+                    {role.summary}
                   </p>
-                ) : null}
-                <p className="mt-3 max-w-prose text-sm leading-6 text-ink">
-                  {role.summary}
-                </p>
-              </article>
-            </li>
-          );
-        })}
-      </ol>
+                  {logs.length > 0 ? (
+                    <ul className="pipeline-log" aria-hidden="true">
+                      {logs.map((line, lineIndex) => (
+                        <li
+                          key={line}
+                          className="pipeline-log-line"
+                          style={{ "--i": String(lineIndex) } as CSSProperties}
+                        >
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="pipeline-passed" aria-hidden="true">
+          All checks passed
+        </p>
+      </div>
 
       {activities.length > 0 ? (
         <div className="mt-12">

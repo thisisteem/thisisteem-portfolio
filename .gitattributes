@@ -1,0 +1,3 @@
+# Agent/skill helpers — exclude from GitHub language stats (site is TypeScript).
+.cursor/** linguist-vendored
+*.py linguist-vendored

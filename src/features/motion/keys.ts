@@ -16,7 +16,7 @@ export function isCaseStudyDialogOpen() {
   return Boolean(dialog?.open);
 }
 
-export function eggGlobalKeysBlocked(event: KeyboardEvent) {
+export function motionKeysBlocked(event: KeyboardEvent) {
   return (
     hasChordModifier(event) ||
     isTypingTarget(event.target) ||

@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Portfolio agent rules
 
-Approved concept: `docs/concept-v0.3.md`. Source facts: `docs/facts.md`. Typed site data: `src/content/`. UI reads content only through `src/lib/content.ts`.
+Approved concept: `docs/concept-v0.4.md` (motion; content/look from v0.3 unless overridden). Source facts: `docs/facts.md`. Typed site data: `src/content/`. UI reads content only through `src/lib/content.ts`.
 
 ## Content
 

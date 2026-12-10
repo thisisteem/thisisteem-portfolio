@@ -1,15 +1,36 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProjectImage } from "@/content/types";
 import { StaPhoneFrame } from "@/features/sta-friends/StaPhoneFrame";
+import { StaPlatformContext } from "@/features/sta-friends/platform-context";
+import {
+  STA_PLATFORM_LABEL,
+  STA_PLATFORM_STACK_LABEL,
+  STA_PLATFORMS,
+  type StaPlatform,
+} from "@/features/sta-friends/platforms";
+
+const STA_DOWNLOADS_LABEL = "100K+ downloads";
 
 const DESKTOP_MQ = "(min-width: 1024px)";
 const REDUCE_MQ = "(prefers-reduced-motion: reduce)";
 
 const BOOT_SCRIPT = `(function(el){if(!el)return;el.setAttribute("data-mode",matchMedia("${DESKTOP_MQ}").matches?"desktop":"carousel");if(matchMedia("${REDUCE_MQ}").matches)el.setAttribute("data-reduced-motion","");})(document.currentScript.parentElement);`;
+
+type FrameProps = {
+  platform: StaPlatform;
+  stacked?: boolean;
+  children: ReactNode;
+};
 
 export function StaFriendsStory({
   images,
@@ -23,6 +44,29 @@ export function StaFriendsStory({
   children: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [platform, setPlatform] = useState<StaPlatform>("ios");
+  const [hotSwap, setHotSwap] = useState(false);
+  const [Frame, setFrame] = useState<ComponentType<FrameProps> | null>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) {
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) {
+          return;
+        }
+        void import("./PlatformFrame").then((mod) => {
+          setFrame(() => mod.PlatformFrame);
+        });
+        io.disconnect();
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -69,6 +113,7 @@ export function StaFriendsStory({
 
     const setActive = (index: number, scroll = false) => {
       const next = Math.max(0, Math.min(steps.length - 1, index));
+      const changed = next !== active;
       active = next;
       root.dataset.active = String(next);
 
@@ -84,6 +129,14 @@ export function StaFriendsStory({
           screen.setAttribute("aria-hidden", "true");
         }
       });
+
+      if (changed && !reduced()) {
+        setHotSwap(true);
+        window.setTimeout(() => setHotSwap(false), 520);
+        const screen = root.querySelector<HTMLElement>(".sta-phone-screen");
+        screen?.classList.add("is-reloading");
+        window.setTimeout(() => screen?.classList.remove("is-reloading"), 480);
+      }
 
       if (next === steps.length - 1) {
         window.dispatchEvent(new Event("sta-case-complete"));
@@ -213,79 +266,138 @@ export function StaFriendsStory({
     };
   }, [images.length]);
 
-  return (
-    <div
-      ref={rootRef}
-      className="sta-story"
-      data-active="0"
-      suppressHydrationWarning
-    >
-      <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-      <div className="sta-rail">
-        <div className="sta-sticky">
-          <div className="sta-phone-wrap">
-            <StaPhoneFrame stacked tilt downloads={Boolean(downloadsLabel)}>
-              {images.map((image, index) => (
-                <span
-                  key={image.src}
-                  data-sta-screen=""
-                  className={
-                    index === 0
-                      ? "sta-phone-img-wrap is-active"
-                      : "sta-phone-img-wrap"
-                  }
-                  aria-hidden={index === 0 ? undefined : true}
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={image.width}
-                    height={image.height}
-                    sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
-                    className="sta-phone-img"
-                  />
-                </span>
-              ))}
-            </StaPhoneFrame>
-          </div>
-          <p className="sta-promo-label">Store promo</p>
-        </div>
-        <nav
-          className="sta-story-controls"
-          aria-label="STA Friends story steps"
+  const screen = (
+    <>
+      {images.map((image, index) => (
+        <span
+          key={image.src}
+          data-sta-screen=""
+          className={
+            index === 0 ? "sta-phone-img-wrap is-active" : "sta-phone-img-wrap"
+          }
+          aria-hidden={index === 0 ? undefined : true}
         >
-          <button
-            type="button"
-            className="sta-story-btn tap"
-            data-sta-dir="-1"
-            aria-label="Previous step"
-            disabled
-          >
-            <ChevronLeft className="size-5" aria-hidden="true" />
-          </button>
-          <div className="sta-story-dots">
-            {stepTitles.map((title, index) => (
-              <button
-                key={title}
-                type="button"
-                className="sta-story-dot tap"
-                data-sta-goto={String(index)}
-                aria-label={`Show step ${index + 1}: ${title}`}
-                aria-current={index === 0 ? "true" : undefined}
-              />
-            ))}
+          <Image
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
+            className="sta-phone-img"
+          />
+        </span>
+      ))}
+    </>
+  );
+
+  return (
+    <StaPlatformContext.Provider value={platform}>
+      <div
+        ref={rootRef}
+        className="sta-story"
+        data-active="0"
+        data-platform={platform}
+        suppressHydrationWarning
+      >
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        <div className="sta-rail">
+          <div className="sta-sticky">
+            <div className="sta-platform-row">
+              <div
+                className="sta-platforms"
+                role="group"
+                aria-label="Platform preview"
+              >
+                {STA_PLATFORMS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="sta-platform-btn tap"
+                    aria-pressed={platform === item}
+                    onClick={() => setPlatform(item)}
+                  >
+                    {STA_PLATFORM_LABEL[item]}
+                  </button>
+                ))}
+              </div>
+              <p className="sta-platform-stack font-mono text-xs text-muted">
+                {STA_PLATFORM_STACK_LABEL}
+              </p>
+            </div>
+            <p className="sta-platform-kicker font-mono text-xs text-muted">
+              Mobile and web app with single code base
+            </p>
+            <div className="sta-phone-wrap">
+              {Frame ? (
+                <div className="sta-phone-stage">
+                  <div className="sta-phone-3d">
+                    <Frame platform={platform} stacked>
+                      {screen}
+                    </Frame>
+                  </div>
+                </div>
+              ) : (
+                <StaPhoneFrame
+                  stacked
+                  tilt
+                  downloads={Boolean(downloadsLabel)}
+                  platform={platform}
+                  downloadsValue={STA_DOWNLOADS_LABEL}
+                >
+                  {screen}
+                </StaPhoneFrame>
+              )}
+              {Frame ? (
+                <p className="sta-downloads sta-downloads--outside">
+                  <span className="sta-downloads-num">{STA_DOWNLOADS_LABEL}</span>
+                  <span className="sta-downloads-sub">on Google Play</span>
+                </p>
+              ) : null}
+              {hotSwap ? (
+                <span className="sta-reload-chip" aria-hidden="true">
+                  ↻ hot reload
+                </span>
+              ) : null}
+            </div>
+            <p className="sta-promo-label">Store promo</p>
           </div>
-          <button
-            type="button"
-            className="sta-story-btn tap"
-            data-sta-dir="1"
-            aria-label="Next step"
+          <nav
+            className="sta-story-controls"
+            aria-label="STA Friends story steps"
           >
-            <ChevronRight className="size-5" aria-hidden="true" />
-          </button>
-        </nav>
+            <button
+              type="button"
+              className="sta-story-btn tap"
+              data-sta-dir="-1"
+              aria-label="Previous step"
+              disabled
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+            <div className="sta-story-dots">
+              {stepTitles.map((title, index) => (
+                <button
+                  key={title}
+                  type="button"
+                  className="sta-story-dot tap"
+                  data-sta-goto={String(index)}
+                  aria-label={`Show step ${index + 1}: ${title}`}
+                  aria-current={index === 0 ? "true" : undefined}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="sta-story-btn tap"
+              data-sta-dir="1"
+              aria-label="Next step"
+            >
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          </nav>
+        </div>
+        <ol className="sta-steps">{children}</ol>
       </div>
-      <ol className="sta-steps">{children}</ol>
-    </div>
+    </StaPlatformContext.Provider>
   );
 }

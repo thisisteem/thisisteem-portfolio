@@ -63,6 +63,76 @@ test.describe("case study dialog", () => {
   });
 });
 
+test.describe("site mode", () => {
+  test("header segmented control links home and resume", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    const mode = page.getByRole("navigation", { name: "Site mode" });
+    await expect(mode.getByRole("link", { name: "Animated" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(
+      mode.getByRole("link", { name: "Quick view" }),
+    ).toHaveAttribute("href", "/resume");
+
+    await page.goto("/resume", { waitUntil: "load" });
+    const resumeMode = page.getByRole("navigation", { name: "Site mode" });
+    await expect(
+      resumeMode.getByRole("link", { name: "Quick view" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+});
+
+test.describe("motion toys", () => {
+  test("hero name is not duplicated after skip", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    const skip = page.getByRole("button", { name: "Skip intro" });
+    if (await skip.isVisible()) {
+      await skip.click();
+    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+      "Chakphet Phachanawan",
+    );
+    const photo = page.locator("#hero img");
+    await expect(photo).toBeVisible();
+    const box = await photo.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(80);
+  });
+
+  test("lint issue click reduces the header count", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "hot-reload-eggs",
+        JSON.stringify({ issues: [], unlocked: [] }),
+      );
+    });
+    await page.goto("/", { waitUntil: "load" });
+    await page.keyboard.press("Escape");
+    const issue = page.locator("[data-lint-issue]").first();
+    await issue.waitFor({ timeout: 8_000 });
+    await issue.click();
+    await expect(page.locator(".issue-count")).toHaveAttribute(
+      "data-remaining",
+      "6",
+    );
+  });
+});
+
+test.describe("removed extras", () => {
+  test("terminal, cursor ring, extras, and old bugs are gone", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "load" });
+    await expect(page.locator(".cursor-root")).toHaveCount(0);
+    await expect(page.locator("[data-bug]")).toHaveCount(0);
+    await expect(page.locator(".mascot-slot")).toHaveCount(0);
+    await page.keyboard.press("Backquote");
+    await expect(
+      page.getByRole("dialog", { name: "hot reload shell" }),
+    ).toHaveCount(0);
+  });
+});
+
 test.describe("axe", () => {
   test.use({
     colorScheme: "dark",
@@ -95,21 +165,18 @@ test.describe("axe", () => {
     await expectNoAxeViolations(page);
   });
 
-  test("eggs opted in with terminal open has zero violations", async ({
+  test("lint issues visible after intro skip has zero violations", async ({
     page,
   }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem(
         "hot-reload-eggs",
-        JSON.stringify({ extras: true, bugs: [], unlocked: [] }),
+        JSON.stringify({ issues: [], unlocked: [] }),
       );
     });
     await page.goto("/", { waitUntil: "load" });
-    await page.locator("[data-bug]").first().waitFor({ timeout: 8_000 });
-    await page.keyboard.press("`");
-    await expect(
-      page.getByRole("dialog", { name: "hot reload shell" }),
-    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.locator("[data-lint-issue]").first().waitFor({ timeout: 8_000 });
     await expectNoAxeViolations(page);
   });
 });

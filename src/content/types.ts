@@ -117,39 +117,3 @@ export type StaFriendsStoryStep = {
   image: ProjectImage;
   showStoreLinks: boolean;
 };
-
-export type EggProject = {
-  title: string;
-  role: string;
-  summary: string;
-  outcome?: string;
-  keyStack: string[];
-};
-
-export type EggExperience = {
-  org: string;
-  role: string;
-  period?: string;
-  summary: string;
-  nda: boolean;
-  status: ExperienceStatus;
-};
-
-export type EggFacts = {
-  name: string;
-  givenName: string;
-  role: string;
-  pitch: string;
-  location: string;
-  email: string;
-  availability: string;
-  releaseLine: string;
-  linkedin: string;
-  github: string;
-  cvHref: string;
-  cvLabel: string;
-  education: Education;
-  projects: EggProject[];
-  experience: EggExperience[];
-  skills: SkillGroup[];
-};

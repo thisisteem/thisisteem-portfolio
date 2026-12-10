@@ -1,49 +1,34 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { NAV_ITEMS, QUICK_VIEW } from "@/lib/site";
-
-function NavLinks() {
-  return (
-    <ul className="flex flex-col gap-1 md:flex-row md:items-center md:gap-0">
-      {NAV_ITEMS.map((item) => (
-        <li key={item.href}>
-          <a
-            href={item.href}
-            className="tap inline-flex w-full cursor-pointer items-center px-3 text-sm text-muted hover:text-accent md:w-auto"
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-      <li>
-        <Link
-          href={QUICK_VIEW.href}
-          className="tap inline-flex w-full cursor-pointer items-center border border-line px-3 text-sm text-ink hover:border-accent hover:text-accent md:ml-2 md:w-auto"
-        >
-          {QUICK_VIEW.label}
-        </Link>
-      </li>
-    </ul>
-  );
-}
+import { HudControls } from "@/features/view/HudControls";
+import { ViewSwitch } from "@/features/view/ViewSwitch";
+import { HeaderNavLinks } from "@/components/ui/HeaderNavLinks";
 
 export function Header({ name }: { name: string }) {
   return (
-    <header className="no-print relative z-30 border-b border-line bg-navy">
+    <header className="site-header no-print relative z-30 border-b border-line bg-navy">
       <Container>
-        <div className="relative flex h-14 items-center gap-4">
+        <div className="header-bar relative flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 md:h-14 md:flex-nowrap md:gap-3 md:py-0 min-[1280px]:flex-nowrap min-[1280px]:gap-2">
           <Link
             href="/"
-            className="site-brand tap inline-flex max-w-[min(70%,calc(100%-3.5rem))] min-w-0 items-center truncate font-display text-sm font-semibold text-ink hover:text-accent md:max-w-none md:text-base"
+            className="site-brand tap inline-flex min-w-0 items-center truncate font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
           >
             {name}
           </Link>
-          <span id="egg-slot" hidden />
-          <nav aria-label="Primary" className="ml-auto hidden md:block">
-            <NavLinks />
+          <ViewSwitch />
+          <nav aria-label="Primary" className="header-nav hidden md:block">
+            <HeaderNavLinks />
           </nav>
-          <details className="group relative ml-auto shrink-0 md:hidden">
+          <span id="run-pill-slot" className="run-pill-slot shrink-0" />
+          <span id="issue-slot" className="hidden min-[480px]:inline-flex shrink-0" />
+          <span
+            id="hud-slot"
+            className="ml-auto inline-flex shrink-0 items-center gap-1"
+          >
+            <HudControls />
+          </span>
+          <details className="group relative shrink-0 md:hidden">
             <summary className="tap inline-flex cursor-pointer items-center justify-center border border-line px-3 text-ink hover:border-accent hover:text-accent">
               <Menu className="size-5 group-open:hidden" aria-hidden="true" />
               <X
@@ -56,7 +41,7 @@ export function Header({ name }: { name: string }) {
               aria-label="Primary"
               className="absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-navy-mid p-2"
             >
-              <NavLinks />
+              <HeaderNavLinks />
             </nav>
           </details>
         </div>
