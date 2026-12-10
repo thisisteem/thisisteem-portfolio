@@ -22,7 +22,7 @@ export function Skills({ groups }: { groups: SkillGroup[] }) {
         {groups.map((group, index) => (
           <div
             key={group.category}
-            className="skills-group widget-outline bg-navy-raised p-4"
+            className="skills-group widget-outline elev-1 bg-card p-4"
             data-widget="Wrap"
             data-widget-path={`Scaffold › Column › ${group.category}`}
           >

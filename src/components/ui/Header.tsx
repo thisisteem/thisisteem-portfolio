@@ -7,9 +7,9 @@ import { HeaderNavLinks } from "@/components/ui/HeaderNavLinks";
 
 export function Header({ name }: { name: string }) {
   return (
-    <header className="site-header no-print relative z-30 border-b border-line bg-navy">
+    <header className="site-header no-print relative z-50 border-b border-line bg-navy">
       <Container>
-        <div className="header-bar relative flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 md:h-14 md:flex-nowrap md:gap-3 md:py-0 min-[1280px]:flex-nowrap min-[1280px]:gap-2">
+        <div className="header-bar relative flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 min-[1280px]:flex-nowrap min-[1280px]:gap-2 md:h-14 md:flex-nowrap md:gap-3 md:py-0">
           <Link
             href="/"
             className="site-brand tap inline-flex min-w-0 items-center truncate font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
@@ -21,7 +21,10 @@ export function Header({ name }: { name: string }) {
             <HeaderNavLinks />
           </nav>
           <span id="run-pill-slot" className="run-pill-slot shrink-0" />
-          <span id="issue-slot" className="hidden min-[480px]:inline-flex shrink-0" />
+          <span
+            id="issue-slot"
+            className="hidden shrink-0 min-[480px]:inline-flex"
+          />
           <span
             id="hud-slot"
             className="ml-auto inline-flex shrink-0 items-center gap-1"
@@ -39,7 +42,7 @@ export function Header({ name }: { name: string }) {
             </summary>
             <nav
               aria-label="Primary"
-              className="absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-navy-mid p-2"
+              className="elev-3 absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-card p-2"
             >
               <p
                 id="issue-slot-mobile"

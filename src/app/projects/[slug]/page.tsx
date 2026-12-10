@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CaseStudyBody } from "@/components/projects/CaseStudyBody";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
+import { Surface } from "@/components/ui/Surface";
 import { getProfile, getProject, getProjectSlugs } from "@/lib/content";
 
 type ProjectPageProps = {
@@ -47,16 +48,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <main id="main" tabIndex={-1} className="py-12 md:py-16">
       <Container className="max-w-3xl">
-        <ButtonLink href="/#projects" variant="ghost">
-          All work
-        </ButtonLink>
-        <div className="mt-8">
-          <CaseStudyBody
-            project={project}
-            headingId="case-study-page-title"
-            headingLevel="h1"
-          />
-        </div>
+        <Surface>
+          <ButtonLink href="/#projects" variant="ghost">
+            All work
+          </ButtonLink>
+          <div className="mt-8">
+            <CaseStudyBody
+              project={project}
+              headingId="case-study-page-title"
+              headingLevel="h1"
+            />
+          </div>
+        </Surface>
       </Container>
     </main>
   );

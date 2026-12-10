@@ -111,11 +111,11 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
 
     const onClose = () => {
       clearMorphGhosts();
-      document.querySelectorAll<HTMLElement>(".case-hero, .project-shot img").forEach(
-        (node) => {
+      document
+        .querySelectorAll<HTMLElement>(".case-hero, .project-shot img")
+        .forEach((node) => {
           node.style.viewTransitionName = "";
-        },
-      );
+        });
       if (skipHashRef.current) {
         skipHashRef.current = false;
         return;
@@ -180,7 +180,7 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
       aria-labelledby={project ? "case-study-title" : undefined}
       aria-modal="true"
       tabIndex={-1}
-      className="case-dialog no-print"
+      className="case-dialog elev-3 no-print"
     >
       <div className="p-4 md:p-6">
         <div className="flex justify-end">
