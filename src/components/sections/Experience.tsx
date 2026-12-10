@@ -32,8 +32,14 @@ export function Experience({
         <header className="pipeline-run-header font-mono text-xs text-ink">
           <span>career.yml</span>
           <span aria-hidden="true"> · </span>
-          <span data-pipeline-header="" suppressHydrationWarning>
-            {PIPELINE_HEADER_COMPLETE}
+          <span className="pipeline-header-status" data-pipeline-header="">
+            <span data-pipeline-header-idle="">{PIPELINE_HEADER_IDLE}</span>
+            <span data-pipeline-header-running="">
+              {PIPELINE_HEADER_RUNNING}
+            </span>
+            <span data-pipeline-header-complete="">
+              {PIPELINE_HEADER_COMPLETE}
+            </span>
           </span>
         </header>
         <ol className="pipeline">

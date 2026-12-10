@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -455,15 +454,6 @@ export function MotionLayer() {
     return () => window.clearTimeout(id);
   }, []);
 
-  useLayoutEffect(() => {
-    const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
-    const header = pipeline?.querySelector<HTMLElement>("[data-pipeline-header]");
-    const idleLabel = pipeline?.dataset.pipelineIdleText ?? "○ queued";
-    if (header && idleLabel) {
-      header.textContent = idleLabel;
-    }
-  }, []);
-
   useEffect(() => {
     const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
     const section = document.getElementById("experience");
@@ -471,9 +461,6 @@ export function MotionLayer() {
       return;
     }
     const stages = [...pipeline.querySelectorAll<HTMLElement>("[data-stage]")];
-    const header = pipeline.querySelector<HTMLElement>("[data-pipeline-header]");
-    const completeLabel = pipeline.dataset.pipelineCompleteText ?? "";
-    const runningLabel = pipeline.dataset.pipelineRunningText ?? "● running";
     if (stages.length === 0) {
       return;
     }
@@ -481,9 +468,7 @@ export function MotionLayer() {
 
     const markComplete = () => {
       setPipelineComplete(true);
-      if (header && completeLabel) {
-        header.textContent = completeLabel;
-      }
+      pipeline.dataset.headerState = "complete";
     };
 
     let passedCount = 0;
@@ -559,9 +544,7 @@ export function MotionLayer() {
         return;
       }
       passedCount = 0;
-      if (header) {
-        header.textContent = runningLabel;
-      }
+      pipeline.dataset.headerState = "running";
       advanceStage();
     };
 

@@ -753,6 +753,62 @@ body:has(.case-dialog[open]) {
   line-height: 1.5;
 }
 
+.pipeline-header-status [data-pipeline-header-idle],
+.pipeline-header-status [data-pipeline-header-running] {
+  display: none;
+}
+
+.pipeline-header-status [data-pipeline-header-complete] {
+  display: block;
+}
+
+html.js .pipeline-header-status [data-pipeline-header-complete],
+html.js .pipeline-header-status [data-pipeline-header-running] {
+  display: none;
+}
+
+html.js .pipeline-header-status [data-pipeline-header-idle] {
+  display: block;
+}
+
+html.js
+  [data-pipeline][data-header-state="running"]
+  .pipeline-header-status
+  [data-pipeline-header-idle] {
+  display: none;
+}
+
+html.js
+  [data-pipeline][data-header-state="running"]
+  .pipeline-header-status
+  [data-pipeline-header-running] {
+  display: block;
+}
+
+html.js
+  [data-pipeline][data-header-state="complete"]
+  .pipeline-header-status
+  [data-pipeline-header-idle],
+html.js
+  [data-pipeline][data-header-state="complete"]
+  .pipeline-header-status
+  [data-pipeline-header-running] {
+  display: none;
+}
+
+html.js
+  [data-pipeline][data-header-state="complete"]
+  .pipeline-header-status
+  [data-pipeline-header-complete] {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .pipeline-run-header [data-pipeline-header] {
+    min-height: 3.375rem;
+  }
+}
+
 .pipeline-state {
   min-height: 1rem;
   line-height: 1rem;
