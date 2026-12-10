@@ -28,12 +28,17 @@ export function Contact({ profile }: { profile: Profile }) {
         data-widget="Card"
         data-widget-path="Scaffold › Column › ReleaseCard"
       >
-        <p
-          className="release-log font-mono text-xs text-muted"
-          aria-hidden="true"
-        >
-          $ flutter build web --release
-        </p>
+        <div className="release-log font-mono text-xs text-muted" aria-hidden="true">
+          <p className="release-log-line" data-line="cmd">
+            $ flutter build web --release
+          </p>
+          <p className="release-log-line" data-line="compile">
+            Compiling lib/main.dart for the Web…
+          </p>
+          <p className="release-log-line" data-line="done">
+            ✓ Built build/web · v2027.1
+          </p>
+        </div>
         <div className="release-progress" aria-hidden="true">
           <span className="release-progress-bar" />
         </div>

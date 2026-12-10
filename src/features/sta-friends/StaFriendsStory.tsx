@@ -84,7 +84,7 @@ export function StaFriendsStory({
       "[data-sta-dir='-1']",
     );
     const nextBtn = root.querySelector<HTMLButtonElement>("[data-sta-dir='1']");
-    const scroller = root.querySelector<HTMLElement>(".sta-steps");
+    const scroller = root.querySelector<HTMLElement>(".sta-steps-region");
     if (!scroller || steps.length === 0) {
       return;
     }
@@ -327,7 +327,7 @@ export function StaFriendsStory({
               </p>
             </div>
             <p className="sta-platform-kicker font-mono text-xs text-muted">
-              Mobile and web app with single code base
+              Mobile app with single code base
             </p>
             <div className="sta-phone-wrap">
               {Frame ? (
@@ -398,7 +398,15 @@ export function StaFriendsStory({
             </button>
           </nav>
         </div>
-        <ol className="sta-steps">{children}</ol>
+        <div
+          className="sta-steps-region"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable-region-focusable
+          tabIndex={0}
+          role="region"
+          aria-label="STA Friends build steps"
+        >
+          <ol className="sta-steps">{children}</ol>
+        </div>
       </div>
     </StaPlatformContext.Provider>
   );

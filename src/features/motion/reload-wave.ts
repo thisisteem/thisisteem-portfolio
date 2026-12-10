@@ -31,8 +31,23 @@ function layoutOverlay(host: HTMLElement, root: HTMLElement, axis: WaveAxis) {
   root.dataset.reloadAxis = axis;
 }
 
+function freezeAnimationPose(core: HTMLElement, anim: Animation) {
+  if (typeof anim.commitStyles === "function") {
+    try {
+      anim.commitStyles();
+      return;
+    } catch {
+      /* commitStyles can throw if the animation already ended; fall back below */
+    }
+  }
+  const computed = getComputedStyle(core);
+  core.style.transform = computed.transform;
+  core.style.opacity = computed.opacity;
+}
+
 function finishWave(wave: ActiveWave, removeHostClass: boolean) {
   window.removeEventListener("scroll", wave.onScroll, true);
+  freezeAnimationPose(wave.core, wave.anim);
   wave.anim.cancel();
   if (removeHostClass) {
     wave.host.classList.remove("is-reloading");
@@ -115,7 +130,10 @@ function runOverlayWave(
   };
   active = wave;
 
-  const done = () => finishWave(wave, true);
+  const done = () => {
+    dispatchReloadWave();
+    finishWave(wave, true);
+  };
 
   anim.finished.then(done).catch(() => {
     done();
@@ -133,9 +151,14 @@ export function playReloadWave(
   }
 
   if (target.hasAttribute("data-hero")) {
-    dispatchReloadWave();
     dispatchHotReload({ source: options.source ?? "wave" });
-    return Promise.resolve();
+    const heroWaveMs = 400;
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        dispatchReloadWave();
+        resolve(undefined);
+      }, heroWaveMs);
+    });
   }
 
   const now = performance.now();
@@ -144,7 +167,6 @@ export function playReloadWave(
   }
 
   lastWaveAt = now;
-  dispatchReloadWave();
   dispatchHotReload({ source: options.source ?? "wave" });
 
   return runOverlayWave(target, options);

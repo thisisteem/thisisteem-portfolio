@@ -86,9 +86,13 @@ export function LintHunt({ ready }: { ready: boolean }) {
     }
     return `${count} issues`;
   }
-  const slot =
+  const desktopSlot =
     typeof document !== "undefined"
       ? document.getElementById("issue-slot")
+      : null;
+  const mobileSlot =
+    typeof document !== "undefined"
+      ? document.getElementById("issue-slot-mobile")
       : null;
 
   if (!ready) {
@@ -97,16 +101,34 @@ export function LintHunt({ ready }: { ready: boolean }) {
 
   return (
     <>
-      {slot && ready
-        ? createPortal(
-            <span
-              className="issue-count"
-              data-remaining={String(remaining)}
-              aria-live="polite"
-            >
-              {issueCountLabel(remaining)}
-            </span>,
-            slot,
+      {ready
+        ? (
+            <>
+              {desktopSlot
+                ? createPortal(
+                    <span
+                      className="issue-count hidden min-[480px]:inline"
+                      data-remaining={String(remaining)}
+                      aria-live="polite"
+                    >
+                      {issueCountLabel(remaining)}
+                    </span>,
+                    desktopSlot,
+                  )
+                : null}
+              {mobileSlot
+                ? createPortal(
+                    <span
+                      className="issue-count md:hidden"
+                      data-remaining={String(remaining)}
+                      aria-live="polite"
+                    >
+                      {issueCountLabel(remaining)}
+                    </span>,
+                    mobileSlot,
+                  )
+                : null}
+            </>
           )
         : null}
       {ISSUES.map((issue, index) => {

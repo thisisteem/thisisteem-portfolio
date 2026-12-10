@@ -111,11 +111,9 @@ test.describe("motion toys", () => {
     const issue = page.locator("[data-lint-issue]").first();
     await issue.waitFor({ timeout: 8_000 });
     await issue.click();
-    await expect(page.locator(".issue-count")).toHaveAttribute(
-      "data-remaining",
-      "2",
-    );
-    await expect(page.locator(".issue-count")).toHaveText("2 issues");
+    const issueCount = page.locator(".issue-count").first();
+    await expect(issueCount).toHaveAttribute("data-remaining", "2");
+    await expect(issueCount).toHaveText("2 issues");
   });
 
   test("lint counter uses singular at one remaining", async ({ page }) => {
@@ -127,11 +125,9 @@ test.describe("motion toys", () => {
     });
     await page.goto("/", { waitUntil: "load" });
     await page.keyboard.press("Escape");
-    await expect(page.locator(".issue-count")).toHaveText("1 issue");
-    await expect(page.locator(".issue-count")).toHaveAttribute(
-      "data-remaining",
-      "1",
-    );
+    const issueCount = page.locator(".issue-count").first();
+    await expect(issueCount).toHaveText("1 issue");
+    await expect(issueCount).toHaveAttribute("data-remaining", "1");
   });
 });
 

@@ -65,8 +65,8 @@ const DESKTOP: { phase: HeroPhase; at: number }[] = [
   { phase: "paint", at: 120 },
   { phase: "diff", at: 360 },
   { phase: "wave", at: 560 },
-  { phase: "reloaded", at: 900 },
-  { phase: "idle", at: 1320 },
+  { phase: "reloaded", at: 960 },
+  { phase: "idle", at: 1680 },
 ];
 
 const MOBILE: { phase: HeroPhase; at: number }[] = [
@@ -74,8 +74,8 @@ const MOBILE: { phase: HeroPhase; at: number }[] = [
   { phase: "paint", at: 100 },
   { phase: "diff", at: 320 },
   { phase: "wave", at: 500 },
-  { phase: "reloaded", at: 860 },
-  { phase: "idle", at: 1280 },
+  { phase: "reloaded", at: 900 },
+  { phase: "idle", at: 1680 },
 ];
 
 function letterFinishMs(hero: HTMLElement) {
@@ -189,6 +189,7 @@ export function MotionLayer() {
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [reloaded, setReloaded] = useState(false);
   const [releaseDone, setReleaseDone] = useState(false);
+  const [pipelineComplete, setPipelineComplete] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
   const reloadHide = useRef(0);
   const introLive = allowed && !introDone;
@@ -463,13 +464,12 @@ export function MotionLayer() {
     if (stages.length === 0) {
       return;
     }
-    if (prefersReducedMotion()) {
-      stages.forEach((stage) => {
-        stage.dataset.state = "passed";
-      });
-      pipeline.dataset.passed = "complete";
-      return;
-    }
+    pipeline.dataset.pipelineLive = "";
+
+    const markComplete = () => {
+      setPipelineComplete(true);
+      pipeline.dataset.headerState = "complete";
+    };
 
     let passedCount = 0;
     let complete = false;
@@ -494,6 +494,7 @@ export function MotionLayer() {
       if (passedCount >= stages.length) {
         complete = true;
         pipeline.dataset.passed = "complete";
+        markComplete();
       } else {
         pipeline.dataset.passed = String(passedCount);
       }
@@ -508,6 +509,7 @@ export function MotionLayer() {
           stages.forEach((stage) => {
             stage.dataset.state = "passed";
           });
+          markComplete();
         }
         return;
       }
@@ -521,23 +523,37 @@ export function MotionLayer() {
             s.dataset.state = "passed";
           });
           pipeline.dataset.passed = "complete";
+          markComplete();
           return;
         }
         advanceStage();
       }, logDurationFor(stage));
     };
 
+    const beginPipeline = () => {
+      if (started || complete) {
+        return;
+      }
+      started = true;
+      if (prefersReducedMotion()) {
+        stages.forEach((stage) => {
+          stage.dataset.state = "passed";
+        });
+        pipeline.dataset.passed = "complete";
+        markComplete();
+        return;
+      }
+      passedCount = 0;
+      pipeline.dataset.headerState = "running";
+      advanceStage();
+    };
+
     const sectionIo = new IntersectionObserver(
       (entries) => {
-        if (complete || started) {
-          return;
-        }
         if (!entries.some((entry) => entry.isIntersecting)) {
           return;
         }
-        started = true;
-        passedCount = 0;
-        advanceStage();
+        beginPipeline();
         sectionIo.disconnect();
       },
       { threshold: 0.12, rootMargin: "0px 0px -25% 0px" },
@@ -678,7 +694,8 @@ export function MotionLayer() {
         ? createPortal(
             <div
               className="run-pill run-pill--docked no-print"
-              title={`${pillReloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
+              title={`${pipelineComplete ? "All checks passed" : pillReloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
+              aria-label={pipelineComplete ? "All checks passed" : undefined}
             >
               <span
                 className="run-pill-dot"
@@ -686,7 +703,11 @@ export function MotionLayer() {
                 aria-hidden="true"
               />
               <span className="run-pill-status">
-                {pillReloaded ? "✓ reloaded" : "● running"}
+                {pipelineComplete
+                  ? "✓ passed"
+                  : pillReloaded
+                    ? "✓ reloaded"
+                    : "● running"}
               </span>
             </div>,
             runPillSlot,
