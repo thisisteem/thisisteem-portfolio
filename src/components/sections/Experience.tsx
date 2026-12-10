@@ -1,57 +1,79 @@
-import type { Experience as ExperienceRole } from "@/content/types";
+import type { Activity, Experience as ExperienceRole } from "@/content/types";
 import { Section } from "@/components/ui/Section";
 import { clsx } from "clsx";
 
-export function Experience({ roles }: { roles: ExperienceRole[] }) {
+export function Experience({
+  roles,
+  activities,
+}: {
+  roles: ExperienceRole[];
+  activities: Activity[];
+}) {
   return (
-    <Section id="experience" title="Experience" kicker="ci.pipeline">
-      <ol className="grid gap-0">
-        {roles.map((role, index) => (
-          <li key={role.org} className="grid grid-cols-[auto_1fr] gap-4">
-            <div className="flex flex-col items-center">
-              <span
-                className={clsx(
-                  "flex size-8 items-center justify-center border-2",
-                  role.status === "running"
-                    ? "border-accent"
-                    : "border-accent bg-accent",
-                )}
-                aria-hidden
-              >
-                <span
-                  className={clsx(
-                    "size-2.5",
-                    role.status === "running" ? "bg-accent" : "bg-on-accent",
-                  )}
-                />
-              </span>
-              {index < roles.length - 1 ? (
-                <span className="w-px flex-1 bg-line" aria-hidden />
-              ) : null}
-            </div>
-            <article className="widget-outline mb-8 bg-navy-raised p-4 md:p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-xl font-semibold text-ink">
+    <Section
+      id="experience"
+      title="Experience"
+      kicker="ci.pipeline"
+      teaser={{ label: "Skills", title: "Skills" }}
+    >
+      <ol className="pipeline" data-pipeline="">
+        {roles.map((role, index) => {
+          const state = role.status === "running" ? "running" : "passed";
+          return (
+            <li
+              key={role.org}
+              data-stage={String(index)}
+              data-state={state}
+              className="pipeline-stage"
+            >
+              <div className="pipeline-rail" aria-hidden>
+                <span className="pipeline-line pipeline-line--before" />
+                <span className={clsx("pipeline-node", `is-${state}`)} />
+                <span className="pipeline-line pipeline-line--after" />
+              </div>
+              <article className="widget-outline bg-navy-raised p-4 md:p-5">
+                <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
                   {role.org}
                 </h3>
-                {role.period ? (
-                  <p className="font-mono text-xs text-muted">{role.period}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {role.stage ?? role.role}
+                </p>
+                {role.period && role.stage !== role.period ? (
+                  <p className="mt-1 font-mono text-xs text-muted">
+                    {role.period}
+                  </p>
                 ) : null}
-              </div>
-              <p className="mt-1 text-sm text-accent">{role.role}</p>
-              <p className="mt-2 font-mono text-xs text-muted">
-                job: {role.job}
-                {" · "}
-                {role.status}
-                {role.nda ? " · NDA — text only" : null}
-              </p>
-              <p className="mt-3 max-w-prose text-base leading-7 text-ink">
-                {role.summary}
-              </p>
-            </article>
-          </li>
-        ))}
+                <p className="pipeline-state mt-2 font-mono text-xs text-muted">
+                  {role.nda ? "NDA — text only" : null}
+                </p>
+                <p className="mt-3 max-w-prose text-sm leading-6 text-ink">
+                  {role.summary}
+                </p>
+              </article>
+            </li>
+          );
+        })}
       </ol>
+
+      {activities.length > 0 ? (
+        <div className="mt-12">
+          <h3 className="font-mono text-xs text-muted">Activities</h3>
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {activities.map((activity) => (
+              <li key={activity.title} className="border border-line p-4">
+                <h4 className="font-display text-base font-semibold text-ink">
+                  {activity.title}
+                </h4>
+                <ul className="mt-2 list-disc pl-5 text-sm leading-6 text-muted">
+                  {activity.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </Section>
   );
 }

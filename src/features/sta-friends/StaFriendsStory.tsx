@@ -14,10 +14,12 @@ const BOOT_SCRIPT = `(function(el){if(!el)return;el.setAttribute("data-mode",mat
 export function StaFriendsStory({
   images,
   stepTitles,
+  downloadsLabel,
   children,
 }: {
   images: ProjectImage[];
   stepTitles: string[];
+  downloadsLabel?: string;
   children: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,6 +72,10 @@ export function StaFriendsStory({
       active = next;
       root.dataset.active = String(next);
 
+      steps.forEach((step, i) => {
+        step.classList.toggle("is-current", i === next);
+      });
+
       screens.forEach((screen, i) => {
         screen.classList.toggle("is-active", i === next);
         if (i === next) {
@@ -78,6 +84,10 @@ export function StaFriendsStory({
           screen.setAttribute("aria-hidden", "true");
         }
       });
+
+      if (next === steps.length - 1) {
+        window.dispatchEvent(new Event("sta-case-complete"));
+      }
 
       dots.forEach((dot, i) => {
         if (i === next) {
@@ -213,29 +223,37 @@ export function StaFriendsStory({
       <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       <div className="sta-rail">
         <div className="sta-sticky">
-          <StaPhoneFrame stacked tilt>
-            {images.map((image, index) => (
-              <span
-                key={image.src}
-                data-sta-screen=""
-                className={
-                  index === 0
-                    ? "sta-phone-img-wrap is-active"
-                    : "sta-phone-img-wrap"
-                }
-                aria-hidden={index === 0 ? undefined : true}
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
-                  className="sta-phone-img"
-                />
-              </span>
-            ))}
-          </StaPhoneFrame>
+          <div className="sta-phone-wrap">
+            <StaPhoneFrame stacked tilt>
+              {images.map((image, index) => (
+                <span
+                  key={image.src}
+                  data-sta-screen=""
+                  className={
+                    index === 0
+                      ? "sta-phone-img-wrap is-active"
+                      : "sta-phone-img-wrap"
+                  }
+                  aria-hidden={index === 0 ? undefined : true}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
+                    className="sta-phone-img"
+                  />
+                </span>
+              ))}
+            </StaPhoneFrame>
+            {downloadsLabel ? (
+              <p className="sta-downloads">
+                <span className="sta-downloads-num">100K+ downloads</span>
+                <span className="sta-downloads-sub">on Google Play</span>
+              </p>
+            ) : null}
+          </div>
           <p className="sta-promo-label">Store promo</p>
         </div>
         <nav

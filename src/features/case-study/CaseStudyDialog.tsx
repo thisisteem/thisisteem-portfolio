@@ -162,10 +162,11 @@ export function CaseStudyDialog({ projects }: { projects: Project[] }) {
           </button>
         </div>
         {project ? (
-          <div className="mt-4">
+          <div className="relative mt-4">
             <CaseStudyBody project={project} headingId="case-study-title" />
           </div>
         ) : null}
+        <span id="case-dialog-bug-host" className="case-dialog-bug-host" />
       </div>
     </dialog>
   );

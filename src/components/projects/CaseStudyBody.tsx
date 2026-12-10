@@ -42,15 +42,17 @@ export function CaseStudyBody({
         </p>
       </div>
 
-      {project.roleDetail ? (
-        <div>
-          <Subheading className="font-mono text-xs text-accent">
-            Role
-          </Subheading>
-          <p className="mt-2 max-w-prose text-base leading-7 text-ink">
-            {project.roleDetail}
-          </p>
-        </div>
+      <div>
+        <Subheading className="font-mono text-xs text-accent">Role</Subheading>
+        <p className="mt-2 max-w-prose text-base leading-7 text-ink">
+          {project.roleDetail ?? project.role}
+        </p>
+      </div>
+
+      {project.nda ? (
+        <p className="font-mono text-xs text-muted">
+          NDA — text only, no screens
+        </p>
       ) : null}
 
       {project.scope && project.scope.length > 0 ? (

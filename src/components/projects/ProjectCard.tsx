@@ -6,9 +6,11 @@ import { getProjectCardLine } from "@/lib/content";
 export function ProjectCard({
   project,
   compact = false,
+  morphTarget = false,
 }: {
   project: Project;
   compact?: boolean;
+  morphTarget?: boolean;
 }) {
   const href = `/projects/${project.slug}`;
   const cover = project.images[0];
@@ -18,7 +20,8 @@ export function ProjectCard({
     return (
       <article
         id={project.slug}
-        className="widget-outline scroll-mt-8 bg-navy-raised p-3"
+        data-inspect="Card"
+        className="project-card widget-outline scroll-mt-8 bg-navy-raised p-3"
       >
         <Link
           href={href}
@@ -38,7 +41,7 @@ export function ProjectCard({
               {project.title}
             </h4>
             <p className="mt-1 font-mono text-xs leading-5 text-muted">
-              {project.role}
+              {line}
             </p>
           </div>
         </Link>
@@ -49,15 +52,22 @@ export function ProjectCard({
   return (
     <article
       id={project.slug}
-      className="widget-outline h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
+      data-inspect="Card"
+      className="project-card widget-outline h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
     >
       <Link
         href={href}
         data-case-study={project.slug}
         className="flex h-full cursor-pointer flex-col text-left"
       >
-        {cover ? (
-          <div className="mb-4">
+        {project.nda ? (
+          <div className="nda-slot mb-4 flex min-h-24 items-center justify-center border border-dashed border-line px-3 py-6">
+            <p className="font-mono text-xs text-muted">
+              NDA · text only, no screens
+            </p>
+          </div>
+        ) : cover ? (
+          <div className="mb-4" data-morph-thumb={morphTarget ? "" : undefined}>
             <Screenshot image={cover} title={project.title} />
           </div>
         ) : null}

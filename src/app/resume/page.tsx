@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 import {
+  getActivities,
   getEducation,
-  getExperience,
+  getFeaturedCaseStudy,
   getProfile,
   getProjectGroups,
+  getResumeExperience,
   getSkills,
 } from "@/lib/content";
 
@@ -20,10 +22,12 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   const profile = getProfile();
-  const experience = getExperience();
+  const experience = getResumeExperience();
   const skills = getSkills();
   const education = getEducation();
   const groups = getProjectGroups();
+  const featured = getFeaturedCaseStudy();
+  const activities = getActivities();
 
   return (
     <main id="main" tabIndex={-1} className="print-page py-12 md:py-16">
@@ -148,6 +152,18 @@ export default function ResumePage() {
           >
             Projects
           </h2>
+          <p className="mt-4 text-sm leading-6">
+            <Link
+              href={`/projects/${featured.slug}`}
+              className="font-semibold text-ink hover:text-accent"
+            >
+              Featured: {featured.title}
+            </Link>
+            <span className="text-muted">
+              {" — "}
+              {featured.summary}
+            </span>
+          </p>
           {groups.map((group) => (
             <div key={group.id} className="mt-4">
               <h3 className="font-mono text-xs text-muted">{group.title}</h3>
@@ -169,6 +185,27 @@ export default function ResumePage() {
               </ul>
             </div>
           ))}
+        </section>
+
+        <section className="mt-12" aria-labelledby="resume-activities">
+          <h2
+            id="resume-activities"
+            className="font-display text-xl font-semibold text-ink"
+          >
+            Activities
+          </h2>
+          <ul className="mt-4 grid gap-3">
+            {activities.map((activity) => (
+              <li key={activity.title} className="text-sm leading-6">
+                <p className="font-semibold text-ink">{activity.title}</p>
+                <ul className="mt-1 list-disc pl-5 text-muted">
+                  {activity.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </section>
       </Container>
     </main>

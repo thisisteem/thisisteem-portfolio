@@ -11,7 +11,7 @@ export function StaPhoneFrame({
   children: ReactNode;
 }) {
   const phone = (
-    <div className="sta-phone">
+    <div className="sta-phone" data-inspect="Phone">
       <div className="sta-phone-bezel">
         <span className="sta-phone-notch" aria-hidden="true" />
         <div
