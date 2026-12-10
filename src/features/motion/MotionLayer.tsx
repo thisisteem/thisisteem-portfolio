@@ -303,14 +303,7 @@ export function MotionLayer() {
       if (!section) {
         return;
       }
-      const scrollX = window.scrollX;
-      const scrollY = window.scrollY;
       void playHotReload(section, { source: "manual" });
-      requestAnimationFrame(() => {
-        if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
-          window.scrollTo(scrollX, scrollY);
-        }
-      });
     };
     window.addEventListener(REPLAY_HERO_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_HERO_EVENT, onReplay);

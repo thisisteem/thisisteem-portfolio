@@ -164,6 +164,20 @@ async function toastHeaderOverlaps(page: Page) {
   });
 }
 
+async function tabToHotReload(page: Page, maxTabs = 40) {
+  for (let i = 0; i < maxTabs; i++) {
+    await page.keyboard.press("Tab");
+    const onReload = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute("aria-label") === "Hot reload",
+    );
+    if (onReload) {
+      return;
+    }
+  }
+  throw new Error("Hot reload button not reached via Tab");
+}
+
 async function toastInViewport(page: Page) {
   return page.evaluate(() => {
     const toast = document.querySelector("[data-hot-reload='toast']");
@@ -299,6 +313,69 @@ test.describe("hot reload R", () => {
       expect(placement.ok, JSON.stringify(placement)).toBe(true);
     });
   }
+
+  const keyboardScrollCases = [
+    { width: 390, height: 844, section: "sta-friends-case-study" },
+    { width: 390, height: 844, section: "experience" },
+    { width: 1440, height: 900, section: "sta-friends-case-study" },
+    { width: 1440, height: 900, section: "experience" },
+  ] as const;
+
+  for (const { width, height, section } of keyboardScrollCases) {
+    for (const key of ["Enter", "Space"] as const) {
+      for (let run = 1; run <= 5; run++) {
+        test(`Tab to R then ${key} keeps scroll at ${width}x${height} on #${section} (run ${run}/5)`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto("/", { waitUntil: "load" });
+          await waitForMotionReady(page);
+
+          await page.locator(`#${section}`).scrollIntoViewIfNeeded();
+          await page.waitForTimeout(300);
+          const scrollY = await page.evaluate(() => window.scrollY);
+          expect(scrollY).toBeGreaterThan(120);
+
+          await tabToHotReload(page);
+          // Wait out any deferred smooth scroll from earlier tab stops (skip link).
+          await page.waitForTimeout(400);
+          const scrollAfterTab = await page.evaluate(() => window.scrollY);
+          expect(Math.abs(scrollAfterTab - scrollY)).toBeLessThanOrEqual(4);
+
+          await page.keyboard.press(key);
+          await page.waitForTimeout(1_000);
+
+          const finalY = await page.evaluate(() => window.scrollY);
+          expect(Math.abs(finalY - scrollY)).toBeLessThanOrEqual(4);
+        });
+      }
+    }
+  }
+
+  test("toast is hidden while the mobile menu panel is open", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto("/", { waitUntil: "load" });
+    await waitForMotionReady(page);
+
+    const menu = page.locator("details.header-menu");
+    await menu.locator("summary").click();
+    await expect(menu).toHaveAttribute("open", "");
+    await expect(page.getByRole("link", { name: "Skills" })).toBeVisible();
+
+    await page.keyboard.press("r");
+    const toast = page.locator("[data-hot-reload='toast']");
+    await expect(toast).toBeAttached({ timeout: 3_000 });
+    await expect(toast).toHaveClass(/hot-reload-toast--menu-open/);
+    await expect(menu).toHaveAttribute("open", "");
+
+    const toastHidden = await toast.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return style.visibility === "hidden" || Number(style.opacity) < 0.05;
+    });
+    expect(toastHidden).toBe(true);
+  });
 
   test("toast stays on-screen when R is pressed mid-page via keyboard", async ({
     page,

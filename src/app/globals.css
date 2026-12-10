@@ -420,7 +420,7 @@ html[data-bg-paused] .site-bg-pointer-halo {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   top: max(0.75rem, env(safe-area-inset-top, 0px));
   left: max(0.75rem, env(safe-area-inset-left, 0px));
   z-index: 60;
@@ -449,6 +449,8 @@ header {
 }
 
 header.site-header {
+  position: sticky;
+  top: 0;
   z-index: 50;
   box-shadow: var(--elev-2);
 }
@@ -473,10 +475,6 @@ header.site-header {
   .header-nav a {
     white-space: nowrap;
   }
-}
-
-header.site-header {
-  position: relative;
 }
 
 .header-menu {
@@ -2199,6 +2197,17 @@ html:not([data-reduced-motion]) .is-hot-reloading .section-surface {
 .hot-reload-toast--out {
   opacity: 0;
   transform: translate3d(0, 4px, 0);
+}
+
+.hot-reload-toast--menu-open {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (max-width: 479px) {
+  .hot-reload-toast {
+    bottom: max(4.25rem, calc(env(safe-area-inset-bottom, 0px) + 3.25rem));
+  }
 }
 
 .reload-wave-bar {

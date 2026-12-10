@@ -11,6 +11,29 @@ const TOAST_FADE_MS = 160;
 let running = false;
 let host: HTMLElement | null = null;
 let toast: HTMLElement | null = null;
+let menuListener = false;
+
+function syncToastWithHeaderMenu() {
+  if (!toast) {
+    return;
+  }
+  const menu = document.querySelector("details.header-menu");
+  const menuOpen =
+    menu instanceof HTMLDetailsElement ? menu.open : menu?.hasAttribute("open");
+  toast.classList.toggle("hot-reload-toast--menu-open", Boolean(menuOpen));
+}
+
+function ensureHeaderMenuListener() {
+  if (menuListener) {
+    return;
+  }
+  const menu = document.querySelector("details.header-menu");
+  if (!menu) {
+    return;
+  }
+  menuListener = true;
+  menu.addEventListener("toggle", syncToastWithHeaderMenu);
+}
 let settleTimer = 0;
 let holdTimer = 0;
 let fadeTimer = 0;
@@ -54,6 +77,8 @@ function showToast(message: string) {
   }
   toast.textContent = message;
   toast.classList.remove("hot-reload-toast--out");
+  ensureHeaderMenuListener();
+  syncToastWithHeaderMenu();
 }
 
 function scheduleToastOut() {
