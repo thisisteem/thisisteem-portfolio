@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import { clsx } from "clsx";
 import { writeView, type SiteView } from "@/features/motion/storage";
 
@@ -17,30 +18,32 @@ function setWipeOrigin(el: HTMLElement) {
 
 export function ViewSwitch() {
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
   const current = viewFromPath(pathname);
 
   const onClick = (event: React.MouseEvent<HTMLAnchorElement>, next: SiteView) => {
     const el = event.currentTarget;
+    const targetPath = next === "quick" ? "/resume" : "/";
     writeView(next);
     setWipeOrigin(el);
+    if (targetPath === pathname) {
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (
-      reduced ||
-      typeof document.startViewTransition !== "function" ||
-      el.pathname === pathname
-    ) {
+    if (reduced || typeof document.startViewTransition !== "function") {
       return;
     }
     event.preventDefault();
-    const href = el.href;
     document.startViewTransition(() => {
-      window.location.assign(href);
+      flushSync(() => {
+        router.push(targetPath);
+      });
     });
   };
 
   return (
     <nav aria-label="Site mode" className="view-switch">
-      {/* Cross-page wipe uses startViewTransition; CSS navigation opt-in stays off. */}
+      {/* Client router.push inside startViewTransition; plain href when JS/reduced motion is off. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a
         href="/"
