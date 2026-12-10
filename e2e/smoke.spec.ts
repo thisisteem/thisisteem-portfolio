@@ -56,6 +56,58 @@ test.describe("layout", () => {
     await page.goto("/", { waitUntil: "load" });
     await expectNoHorizontalOverflow(page);
   });
+
+  test("header brand aligns with main container content at 1440", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
+
+    const contentInsetLeft = (selector: string) =>
+      page.locator(selector).first().evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.left + parseFloat(getComputedStyle(el).paddingLeft);
+      });
+
+    const brandLeft = await page
+      .locator(".site-brand")
+      .evaluate((el) => el.getBoundingClientRect().left);
+    const headerMainLeft = await contentInsetLeft("header .mx-auto");
+    const pageMainLeft = await contentInsetLeft("main .mx-auto");
+
+    expect(Math.abs(brandLeft - headerMainLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(brandLeft - pageMainLeft)).toBeLessThanOrEqual(1);
+  });
+
+  test("resume first text aligns with header brand at 1440", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/resume", { waitUntil: "load" });
+
+    const brandLeft = await page
+      .locator(".site-brand")
+      .evaluate((el) => el.getBoundingClientRect().left);
+    const firstTextLeft = await page
+      .locator(".page-top-surface")
+      .first()
+      .evaluate((surface) => {
+        const target =
+          surface.querySelector("p, h1") ?? surface.firstElementChild;
+        if (!target) {
+          throw new Error("page-top surface has no text");
+        }
+        return target.getBoundingClientRect().left;
+      });
+
+    expect(Math.abs(brandLeft - firstTextLeft)).toBeLessThanOrEqual(1);
+  });
+
+  test("no horizontal overflow at 1024px on home", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/", { waitUntil: "load" });
+    await expectNoHorizontalOverflow(page);
+  });
 });
 
 test.describe("visual layers", () => {

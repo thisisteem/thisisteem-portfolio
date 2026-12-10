@@ -2951,6 +2951,7 @@ html.js
 @media (min-width: 1024px) and (max-width: 1100px) {
   .header-bar {
     gap: 0.35rem;
+    overflow-x: clip;
   }
 
   .header-nav a {

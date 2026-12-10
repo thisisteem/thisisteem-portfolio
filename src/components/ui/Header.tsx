@@ -8,7 +8,7 @@ import { HeaderNavLinks } from "@/components/ui/HeaderNavLinks";
 export function Header({ name }: { name: string }) {
   return (
     <header className="site-header no-print relative z-50 border-b border-line bg-navy">
-      <Container className="max-w-full overflow-x-clip">
+      <Container>
         <div className="header-bar flex min-h-14 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1 min-[1280px]:flex-nowrap min-[1280px]:gap-2 md:h-14 md:flex-nowrap md:gap-3 md:py-0">
           <Link
             href="/"
