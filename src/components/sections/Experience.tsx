@@ -58,7 +58,7 @@ export function Experience({
                   <span className="pipeline-node is-queued" />
                   <span className="pipeline-line pipeline-line--after" />
                 </div>
-                <article className="pipeline-role-card widget-outline elev-1 bg-navy-raised p-4 md:p-5">
+                <article className="pipeline-role-card widget-outline elev-1 p-4 md:p-5">
                   <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
                     {role.org}
                   </h3>
@@ -109,7 +109,7 @@ export function Experience({
             {activities.map((activity) => (
               <li
                 key={activity.title}
-                className="elev-1 border border-line bg-navy-raised p-4"
+                className="elev-1 border border-line bg-card p-4"
               >
                 <h4 className="font-display text-base font-semibold text-ink">
                   {activity.title}

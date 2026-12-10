@@ -4,9 +4,10 @@
   --header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
   --color-navy: #070d1a;
   --color-navy-mid: #0b1224;
-  --color-navy-raised: #141c32;
   --color-surface: #111c36;
-  --color-surface-raised: #1c2a4a;
+  --color-card: #1c2a4a;
+  --color-surface-raised: var(--color-card);
+  --color-navy-raised: #141c32;
   --color-surface-border: rgb(148 180 255 / 0.12);
   --color-surface-border-strong: rgb(148 180 255 / 0.14);
   --color-ink: #e8eef8;
@@ -705,7 +706,7 @@ main > section {
   overscroll-behavior: contain;
   border: 1px solid var(--color-line);
   border-radius: 1rem;
-  background: var(--color-navy-raised);
+  background: var(--color-card);
   color: var(--color-ink);
   box-shadow: var(--elev-3);
 }
@@ -940,8 +941,8 @@ body:has(.case-dialog[open]) {
   min-height: 4rem;
   margin-bottom: 1rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-navy-raised);
+  border: 1px solid var(--color-surface-border);
+  background: var(--color-card);
   box-shadow: var(--elev-1);
 }
 
@@ -2828,13 +2829,23 @@ html.js
   }
 }
 
+.pipeline-role-card {
+  background: var(--color-card);
+}
+
 .project-card {
   position: relative;
-  background: var(--color-surface-raised);
+  background: var(--color-card);
   box-shadow: var(--elev-2);
 }
 
 @media (max-width: 767px) {
+  #experience .pipeline-run-header {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
   #experience .pipeline-role-card {
     border: 0;
     background: transparent;

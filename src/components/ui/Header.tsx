@@ -42,7 +42,7 @@ export function Header({ name }: { name: string }) {
             </summary>
             <nav
               aria-label="Primary"
-              className="elev-3 absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-navy-raised p-2"
+              className="elev-3 absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-card p-2"
             >
               <p
                 id="issue-slot-mobile"

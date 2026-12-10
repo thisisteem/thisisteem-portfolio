@@ -45,7 +45,7 @@ export function Contact({ profile }: { profile: Profile }) {
         <div className="release-progress" aria-hidden="true">
           <span className="release-progress-bar" />
         </div>
-        <div className="release-card widget-outline elev-2 mx-auto flex max-w-2xl flex-col items-center bg-navy-raised p-6 text-center md:p-10">
+        <div className="release-card widget-outline elev-2 mx-auto flex max-w-2xl flex-col items-center bg-card p-6 text-center md:p-10">
           <p className="release-tag font-mono text-sm text-on-accent">
             {profile.releaseLine}
           </p>
