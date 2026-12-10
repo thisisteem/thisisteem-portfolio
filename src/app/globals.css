@@ -736,11 +736,32 @@ body:has(.case-dialog[open]) {
 .pipeline-run-header {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 0.25rem;
+  box-sizing: border-box;
+  min-height: 4rem;
   margin-bottom: 1rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-line);
   background: var(--color-navy-raised);
+}
+
+.pipeline-run-header [data-pipeline-header] {
+  display: block;
+  flex: 1 1 8rem;
+  min-height: 2.25rem;
+  line-height: 1.5;
+}
+
+.pipeline-state {
+  min-height: 1rem;
+  line-height: 1rem;
+}
+
+.pipeline-state::before {
+  display: inline-block;
+  min-height: 1rem;
+  line-height: 1rem;
 }
 
 html.js
@@ -811,6 +832,22 @@ html.js
 
 .pipeline-stage:last-child .pipeline-rail {
   justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .pipeline-stage:last-child .pipeline-rail::after {
+    content: "";
+    display: block;
+    width: 3px;
+    flex: 1;
+    min-height: 0.75rem;
+    background: transparent;
+  }
+}
+
+.hero-button-shell {
+  position: relative;
+  display: inline-flex;
 }
 
 .release-tag {
@@ -1207,7 +1244,7 @@ main > section.is-in .skills-group:nth-child(3) {
   padding: 0 0.2rem;
   background: var(--color-navy);
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: max(0.6875rem, 11px);
   line-height: 1.2;
   color: var(--color-accent);
   pointer-events: none;
@@ -1225,7 +1262,7 @@ main > section.is-in .skills-group:nth-child(3) {
   padding: 0 0.2rem;
   background: var(--color-navy);
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: max(0.6875rem, 11px);
   line-height: 1.2;
   color: var(--color-accent);
   pointer-events: none;
@@ -1263,6 +1300,10 @@ main > section.is-in .skills-group:nth-child(3) {
   display: none;
 }
 
+[data-hero-phase="boot"] .hero-button-shell > .hero-widget::after,
+[data-hero-phase="paint"] .hero-button-shell > .hero-widget::after,
+[data-hero-phase="diff"] .hero-button-shell > .hero-widget::after,
+[data-hero-phase="wave"] .hero-button-shell > .hero-widget::after,
 [data-hero-phase="boot"] .hero-widget a.hero-widget::after,
 [data-hero-phase="paint"] .hero-widget a.hero-widget::after,
 [data-hero-phase="diff"] .hero-widget a.hero-widget::after,

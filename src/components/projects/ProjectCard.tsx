@@ -65,7 +65,7 @@ export function ProjectCard({
         className="flex h-full cursor-pointer flex-col text-left"
       >
         {project.nda ? (
-          <div className="nda-slot mb-4 flex min-h-24 items-center justify-center border border-dashed border-line px-3 py-6">
+          <div className="nda-slot project-shot mb-4 flex items-center justify-center border border-dashed border-line px-3">
             <p className="font-mono text-xs text-muted">
               NDA · text only, no screens
             </p>

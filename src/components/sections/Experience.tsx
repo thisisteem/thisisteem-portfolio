@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/Section";
 import { getPipelineLogs } from "@/lib/content";
 import {
   PIPELINE_HEADER_COMPLETE,
+  PIPELINE_HEADER_IDLE,
   PIPELINE_HEADER_RUNNING,
 } from "@/lib/pipeline-copy";
 
@@ -26,11 +27,14 @@ export function Experience({
         data-pipeline=""
         data-pipeline-complete-text={PIPELINE_HEADER_COMPLETE}
         data-pipeline-running-text={PIPELINE_HEADER_RUNNING}
+        data-pipeline-idle-text={PIPELINE_HEADER_IDLE}
       >
         <header className="pipeline-run-header font-mono text-xs text-ink">
           <span>career.yml</span>
           <span aria-hidden="true"> · </span>
-          <span data-pipeline-header="">{PIPELINE_HEADER_COMPLETE}</span>
+          <span data-pipeline-header="" suppressHydrationWarning>
+            {PIPELINE_HEADER_COMPLETE}
+          </span>
         </header>
         <ol className="pipeline">
           {roles.map((role, index) => {

@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -454,6 +455,15 @@ export function MotionLayer() {
     return () => window.clearTimeout(id);
   }, []);
 
+  useLayoutEffect(() => {
+    const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
+    const header = pipeline?.querySelector<HTMLElement>("[data-pipeline-header]");
+    const idleLabel = pipeline?.dataset.pipelineIdleText ?? "○ queued";
+    if (header && idleLabel) {
+      header.textContent = idleLabel;
+    }
+  }, []);
+
   useEffect(() => {
     const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
     const section = document.getElementById("experience");
@@ -464,6 +474,7 @@ export function MotionLayer() {
     const header = pipeline.querySelector<HTMLElement>("[data-pipeline-header]");
     const completeLabel = pipeline.dataset.pipelineCompleteText ?? "";
     const runningLabel = pipeline.dataset.pipelineRunningText ?? "● running";
+    const idleLabel = pipeline.dataset.pipelineIdleText ?? "○ queued";
     if (stages.length === 0) {
       return;
     }
@@ -475,15 +486,6 @@ export function MotionLayer() {
         header.textContent = completeLabel;
       }
     };
-
-    if (prefersReducedMotion()) {
-      stages.forEach((stage) => {
-        stage.dataset.state = "passed";
-      });
-      pipeline.dataset.passed = "complete";
-      markComplete();
-      return;
-    }
 
     let passedCount = 0;
     let complete = false;
@@ -544,20 +546,32 @@ export function MotionLayer() {
       }, logDurationFor(stage));
     };
 
+    const beginPipeline = () => {
+      if (started || complete) {
+        return;
+      }
+      started = true;
+      if (prefersReducedMotion()) {
+        stages.forEach((stage) => {
+          stage.dataset.state = "passed";
+        });
+        pipeline.dataset.passed = "complete";
+        markComplete();
+        return;
+      }
+      passedCount = 0;
+      if (header) {
+        header.textContent = runningLabel;
+      }
+      advanceStage();
+    };
+
     const sectionIo = new IntersectionObserver(
       (entries) => {
-        if (complete || started) {
-          return;
-        }
         if (!entries.some((entry) => entry.isIntersecting)) {
           return;
         }
-        started = true;
-        passedCount = 0;
-        if (header) {
-          header.textContent = runningLabel;
-        }
-        advanceStage();
+        beginPipeline();
         sectionIo.disconnect();
       },
       { threshold: 0.12, rootMargin: "0px 0px -25% 0px" },

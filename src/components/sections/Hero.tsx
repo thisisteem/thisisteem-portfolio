@@ -130,16 +130,21 @@ export function Hero({ profile }: { profile: Profile }) {
               data-widget-path="Scaffold › Column › Row"
             >
               {profile.ctas.map((cta) => (
-                <ButtonLink
+                <span
                   key={cta.href}
-                  href={cta.href}
-                  variant={cta.kind}
-                  className="hero-widget"
+                  className="hero-button-shell hero-widget"
                   data-widget="Button"
-                  download={cta.href.endsWith(".pdf")}
+                  data-widget-path="Scaffold › Column › Row › Button"
                 >
-                  {cta.label}
-                </ButtonLink>
+                  <ButtonLink
+                    href={cta.href}
+                    variant={cta.kind}
+                    className="hero-widget w-full"
+                    download={cta.href.endsWith(".pdf")}
+                  >
+                    {cta.label}
+                  </ButtonLink>
+                </span>
               ))}
             </div>
           </div>
