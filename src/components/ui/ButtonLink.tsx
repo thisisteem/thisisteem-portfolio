@@ -10,6 +10,7 @@ type ButtonLinkProps = {
   download?: boolean;
   external?: boolean;
   "data-case-study"?: string;
+  "data-widget"?: string;
 };
 
 function isInternalPath(href: string, download?: boolean) {
@@ -29,6 +30,7 @@ export function ButtonLink({
   download,
   external,
   "data-case-study": caseStudy,
+  "data-widget": dataWidget,
 }: ButtonLinkProps) {
   const classes = clsx(
     "tap inline-flex cursor-pointer items-center justify-center gap-2 px-4 text-sm font-medium",
@@ -42,7 +44,12 @@ export function ButtonLink({
 
   if (isInternalPath(href, download)) {
     return (
-      <Link href={href} className={classes} data-case-study={caseStudy}>
+      <Link
+        href={href}
+        className={classes}
+        data-case-study={caseStudy}
+        data-widget={dataWidget}
+      >
         {children}
       </Link>
     );
@@ -53,6 +60,7 @@ export function ButtonLink({
       href={href}
       download={download || undefined}
       data-case-study={caseStudy}
+      data-widget={dataWidget}
       className={classes}
       {...(external
         ? { target: "_blank", rel: "noopener noreferrer" }

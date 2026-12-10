@@ -84,7 +84,7 @@ export function StaFriendsStory({
       "[data-sta-dir='-1']",
     );
     const nextBtn = root.querySelector<HTMLButtonElement>("[data-sta-dir='1']");
-    const scroller = root.querySelector<HTMLElement>(".sta-steps");
+    const scroller = root.querySelector<HTMLElement>(".sta-steps-region");
     if (!scroller || steps.length === 0) {
       return;
     }
@@ -398,13 +398,12 @@ export function StaFriendsStory({
             </button>
           </nav>
         </div>
-        {/* tabIndex=0: scrollable chapter list must be keyboard-reachable (axe scrollable-region-focusable). */}
         <div
           className="sta-steps-region"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable-region-focusable
           tabIndex={0}
           role="region"
-          aria-label="STA Friends chapters"
+          aria-label="STA Friends build steps"
         >
           <ol className="sta-steps">{children}</ol>
         </div>

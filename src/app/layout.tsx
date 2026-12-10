@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             [data-hero] .hero-widget { outline: none !important; box-shadow: none !important; }
             [data-hero] .widget-outline::before, [data-hero] .widget-outline::after { content: none !important; }
             .pipeline-state { display: none !important; }
-            .pipeline-passed { max-height: none !important; opacity: 1 !important; padding: 0.65rem 0.85rem !important; border-color: #4ade80 !important; }
+            .pipeline-passed { visibility: visible !important; opacity: 1 !important; padding: 0.65rem 0.85rem !important; border-color: #4ade80 !important; }
           `}</style>
         </noscript>
         <a href="#main" className="skip-link">

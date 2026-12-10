@@ -1,8 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Activity, Experience as ExperienceRole } from "@/content/types";
-import { profile } from "@/content/profile";
 import { Section } from "@/components/ui/Section";
 import { getPipelineLogs } from "@/lib/content";
+import {
+  PIPELINE_HEADER_COMPLETE,
+  PIPELINE_HEADER_RUNNING,
+} from "@/lib/pipeline-copy";
 
 export function Experience({
   roles,
@@ -21,12 +24,13 @@ export function Experience({
       <div
         className="pipeline-run"
         data-pipeline=""
-        data-pipeline-complete-text={`✓ All checks passed · next deploy: ${profile.availability.toLowerCase()}`}
+        data-pipeline-complete-text={PIPELINE_HEADER_COMPLETE}
+        data-pipeline-running-text={PIPELINE_HEADER_RUNNING}
       >
-        <header className="pipeline-run-header font-mono text-xs text-muted">
+        <header className="pipeline-run-header font-mono text-xs text-ink">
           <span>career.yml</span>
           <span aria-hidden="true"> · </span>
-          <span data-pipeline-header="">● running</span>
+          <span data-pipeline-header="">{PIPELINE_HEADER_COMPLETE}</span>
         </header>
         <ol className="pipeline">
           {roles.map((role, index) => {
@@ -48,17 +52,17 @@ export function Experience({
                   <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
                     {role.org}
                   </h3>
-                  <p className="mt-1 text-sm text-muted">
+                  <p className="mt-1 text-sm text-ink">
                     {role.stage ?? role.role}
                   </p>
                   {role.period && role.stage !== role.period ? (
-                    <p className="mt-1 font-mono text-xs text-muted">
+                    <p className="mt-1 font-mono text-xs text-ink">
                       {role.period}
                     </p>
                   ) : null}
-                  <p className="pipeline-state mt-2 font-mono text-xs text-muted" />
+                  <p className="pipeline-state mt-2 font-mono text-xs text-ink" />
                   {role.nda ? (
-                    <p className="mt-1 font-mono text-xs text-muted">
+                    <p className="mt-1 font-mono text-xs text-ink">
                       NDA — text only
                     </p>
                   ) : null}

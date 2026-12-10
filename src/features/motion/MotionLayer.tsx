@@ -463,6 +463,7 @@ export function MotionLayer() {
     const stages = [...pipeline.querySelectorAll<HTMLElement>("[data-stage]")];
     const header = pipeline.querySelector<HTMLElement>("[data-pipeline-header]");
     const completeLabel = pipeline.dataset.pipelineCompleteText ?? "";
+    const runningLabel = pipeline.dataset.pipelineRunningText ?? "● running";
     if (stages.length === 0) {
       return;
     }
@@ -553,6 +554,9 @@ export function MotionLayer() {
         }
         started = true;
         passedCount = 0;
+        if (header) {
+          header.textContent = runningLabel;
+        }
         advanceStage();
         sectionIo.disconnect();
       },
@@ -694,7 +698,8 @@ export function MotionLayer() {
         ? createPortal(
             <div
               className="run-pill run-pill--docked no-print"
-              title={`${pillReloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
+              title={`${pipelineComplete ? "All checks passed" : pillReloaded ? "Reloaded" : strip.label} · ${strip.step}/${strip.total}`}
+              aria-label={pipelineComplete ? "All checks passed" : undefined}
             >
               <span
                 className="run-pill-dot"
@@ -703,7 +708,7 @@ export function MotionLayer() {
               />
               <span className="run-pill-status">
                 {pipelineComplete
-                  ? "✓ checks passed"
+                  ? "✓ passed"
                   : pillReloaded
                     ? "✓ reloaded"
                     : "● running"}

@@ -36,29 +36,31 @@ export function StaFriends({
             data-sta-step={String(index)}
             className="sta-step"
           >
-            <figure className="sta-step-figure">
-              <StaPhoneFrame downloads={index === 0}>
-                <Image
-                  src={step.image.src}
-                  alt={step.image.alt}
-                  width={step.image.width}
-                  height={step.image.height}
-                  sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
-                  className="sta-phone-img"
-                />
-              </StaPhoneFrame>
-              <figcaption className="sta-promo-label">Store promo</figcaption>
-            </figure>
-            <div className="sta-step-copy">
-              <p className="font-mono text-xs text-accent">
-                {index + 1}. {step.title}
-              </p>
-              <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">
-                {step.title}
-              </h3>
-              <p className="mt-4 max-w-prose text-base leading-7 text-ink">
-                {step.body}
-              </p>
+            <div className="sta-step-layout">
+              <figure className="sta-step-figure">
+                <StaPhoneFrame downloads={index === 0}>
+                  <Image
+                    src={step.image.src}
+                    alt={step.image.alt}
+                    width={step.image.width}
+                    height={step.image.height}
+                    sizes="(min-width: 1024px) 252px, min(220px, 62vw)"
+                    className="sta-phone-img"
+                  />
+                </StaPhoneFrame>
+                <figcaption className="sta-promo-label">Store promo</figcaption>
+              </figure>
+              <div className="sta-step-copy">
+                <p className="font-mono text-xs text-accent">
+                  {index + 1}. {step.title}
+                </p>
+                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">
+                  {step.title}
+                </h3>
+                <p className="mt-4 max-w-prose text-base leading-7 text-ink">
+                  {step.body}
+                </p>
+              </div>
             </div>
           </li>
         ))}

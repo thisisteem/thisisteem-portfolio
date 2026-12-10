@@ -135,6 +135,7 @@ export function Hero({ profile }: { profile: Profile }) {
                   href={cta.href}
                   variant={cta.kind}
                   className="hero-widget"
+                  data-widget="Button"
                   download={cta.href.endsWith(".pdf")}
                 >
                   {cta.label}
