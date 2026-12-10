@@ -65,8 +65,8 @@ const DESKTOP: { phase: HeroPhase; at: number }[] = [
   { phase: "paint", at: 120 },
   { phase: "diff", at: 360 },
   { phase: "wave", at: 560 },
-  { phase: "reloaded", at: 900 },
-  { phase: "idle", at: 1320 },
+  { phase: "reloaded", at: 960 },
+  { phase: "idle", at: 1680 },
 ];
 
 const MOBILE: { phase: HeroPhase; at: number }[] = [
@@ -74,8 +74,8 @@ const MOBILE: { phase: HeroPhase; at: number }[] = [
   { phase: "paint", at: 100 },
   { phase: "diff", at: 320 },
   { phase: "wave", at: 500 },
-  { phase: "reloaded", at: 860 },
-  { phase: "idle", at: 1280 },
+  { phase: "reloaded", at: 900 },
+  { phase: "idle", at: 1680 },
 ];
 
 function letterFinishMs(hero: HTMLElement) {
@@ -189,6 +189,7 @@ export function MotionLayer() {
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [reloaded, setReloaded] = useState(false);
   const [releaseDone, setReleaseDone] = useState(false);
+  const [pipelineComplete, setPipelineComplete] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
   const reloadHide = useRef(0);
   const introLive = allowed && !introDone;
@@ -460,14 +461,26 @@ export function MotionLayer() {
       return;
     }
     const stages = [...pipeline.querySelectorAll<HTMLElement>("[data-stage]")];
+    const header = pipeline.querySelector<HTMLElement>("[data-pipeline-header]");
+    const completeLabel = pipeline.dataset.pipelineCompleteText ?? "";
     if (stages.length === 0) {
       return;
     }
+    pipeline.dataset.pipelineLive = "";
+
+    const markComplete = () => {
+      setPipelineComplete(true);
+      if (header && completeLabel) {
+        header.textContent = completeLabel;
+      }
+    };
+
     if (prefersReducedMotion()) {
       stages.forEach((stage) => {
         stage.dataset.state = "passed";
       });
       pipeline.dataset.passed = "complete";
+      markComplete();
       return;
     }
 
@@ -494,6 +507,7 @@ export function MotionLayer() {
       if (passedCount >= stages.length) {
         complete = true;
         pipeline.dataset.passed = "complete";
+        markComplete();
       } else {
         pipeline.dataset.passed = String(passedCount);
       }
@@ -508,6 +522,7 @@ export function MotionLayer() {
           stages.forEach((stage) => {
             stage.dataset.state = "passed";
           });
+          markComplete();
         }
         return;
       }
@@ -521,6 +536,7 @@ export function MotionLayer() {
             s.dataset.state = "passed";
           });
           pipeline.dataset.passed = "complete";
+          markComplete();
           return;
         }
         advanceStage();
@@ -686,7 +702,11 @@ export function MotionLayer() {
                 aria-hidden="true"
               />
               <span className="run-pill-status">
-                {pillReloaded ? "✓ reloaded" : "● running"}
+                {pipelineComplete
+                  ? "✓ checks passed"
+                  : pillReloaded
+                    ? "✓ reloaded"
+                    : "● running"}
               </span>
             </div>,
             runPillSlot,

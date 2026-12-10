@@ -115,7 +115,10 @@ function runOverlayWave(
   };
   active = wave;
 
-  const done = () => finishWave(wave, true);
+  const done = () => {
+    dispatchReloadWave();
+    finishWave(wave, true);
+  };
 
   anim.finished.then(done).catch(() => {
     done();
@@ -133,9 +136,14 @@ export function playReloadWave(
   }
 
   if (target.hasAttribute("data-hero")) {
-    dispatchReloadWave();
     dispatchHotReload({ source: options.source ?? "wave" });
-    return Promise.resolve();
+    const heroWaveMs = 400;
+    return new Promise((resolve) => {
+      window.setTimeout(() => {
+        dispatchReloadWave();
+        resolve(undefined);
+      }, heroWaveMs);
+    });
   }
 
   const now = performance.now();
@@ -144,7 +152,6 @@ export function playReloadWave(
   }
 
   lastWaveAt = now;
-  dispatchReloadWave();
   dispatchHotReload({ source: options.source ?? "wave" });
 
   return runOverlayWave(target, options);

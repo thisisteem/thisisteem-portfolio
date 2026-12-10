@@ -14,8 +14,15 @@ function Group({
 }) {
   return (
     <div className={className}>
-      <h3 className="font-mono text-xs text-muted">{group.title}</h3>
-      <ul className={cardClassName ?? "mt-4 grid gap-4"}>
+      {group.id !== "work" ? (
+        <h3 className="font-mono text-xs text-muted">{group.title}</h3>
+      ) : null}
+      <ul
+        className={
+          cardClassName ??
+          (group.id === "work" ? "grid gap-4" : "mt-4 grid gap-4")
+        }
+      >
         {group.projects.map((project) => (
           <li
             key={project.slug}
@@ -52,7 +59,6 @@ export function Projects({ groups }: { groups: ProjectGroup[] }) {
     <Section
       id="projects"
       title="Selected projects"
-      kicker="Other projects"
       teaser={{ label: "Experience", title: "Experience" }}
     >
       <div className="grid gap-12">

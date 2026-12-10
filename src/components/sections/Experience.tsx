@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Activity, Experience as ExperienceRole } from "@/content/types";
+import { profile } from "@/content/profile";
 import { Section } from "@/components/ui/Section";
 import { getPipelineLogs } from "@/lib/content";
 
@@ -17,7 +18,16 @@ export function Experience({
       kicker="ci.pipeline"
       teaser={{ label: "Skills", title: "Skills" }}
     >
-      <div className="pipeline-run" data-pipeline="">
+      <div
+        className="pipeline-run"
+        data-pipeline=""
+        data-pipeline-complete-text={`✓ All checks passed · next deploy: ${profile.availability.toLowerCase()}`}
+      >
+        <header className="pipeline-run-header font-mono text-xs text-muted">
+          <span>career.yml</span>
+          <span aria-hidden="true"> · </span>
+          <span data-pipeline-header="">● running</span>
+        </header>
         <ol className="pipeline">
           {roles.map((role, index) => {
             const logs = getPipelineLogs(role);
@@ -25,7 +35,6 @@ export function Experience({
               <li
                 key={role.org}
                 data-stage={String(index)}
-                data-state="queued"
                 className="pipeline-stage"
                 data-widget="Job"
                 data-widget-path={`Scaffold › Column › Pipeline › ${role.org}`}
@@ -74,9 +83,9 @@ export function Experience({
             );
           })}
         </ol>
-        <p className="pipeline-passed" aria-hidden="true">
-          All checks passed
-        </p>
+        <div className="pipeline-passed" role="status">
+          ✓ All checks passed
+        </div>
       </div>
 
       {activities.length > 0 ? (

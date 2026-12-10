@@ -41,6 +41,10 @@ export function Header({ name }: { name: string }) {
               aria-label="Primary"
               className="absolute top-full right-0 z-40 mt-2 w-56 border border-line bg-navy-mid p-2"
             >
+              <p
+                id="issue-slot-mobile"
+                className="issue-count-mobile mb-2 border-b border-line px-2 pb-2 font-mono text-xs text-muted empty:hidden md:hidden"
+              />
               <HeaderNavLinks />
             </nav>
           </details>

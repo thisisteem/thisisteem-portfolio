@@ -327,7 +327,7 @@ export function StaFriendsStory({
               </p>
             </div>
             <p className="sta-platform-kicker font-mono text-xs text-muted">
-              Mobile and web app with single code base
+              Mobile app with single code base
             </p>
             <div className="sta-phone-wrap">
               {Frame ? (
@@ -398,7 +398,16 @@ export function StaFriendsStory({
             </button>
           </nav>
         </div>
-        <ol className="sta-steps">{children}</ol>
+        {/* tabIndex=0: scrollable chapter list must be keyboard-reachable (axe scrollable-region-focusable). */}
+        <div
+          className="sta-steps-region"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable-region-focusable
+          tabIndex={0}
+          role="region"
+          aria-label="STA Friends chapters"
+        >
+          <ol className="sta-steps">{children}</ol>
+        </div>
       </div>
     </StaPlatformContext.Provider>
   );

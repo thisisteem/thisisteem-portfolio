@@ -8,4 +8,4 @@ export const STA_PLATFORM_LABEL: Record<StaPlatform, string> = {
   web: "Web",
 };
 
-export const STA_PLATFORM_STACK_LABEL = "iOS · Android · Web";
+export const STA_PLATFORM_STACK_LABEL = "iOS · Android";

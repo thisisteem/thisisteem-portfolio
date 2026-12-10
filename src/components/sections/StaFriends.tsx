@@ -17,7 +17,7 @@ export function StaFriends({
       id="sta-friends-case-study"
       title="STA Friends"
       kicker="Featured case study"
-      teaser={{ label: "Other projects", title: "Selected projects" }}
+      teaser={{ label: "Selected projects", title: "Selected projects" }}
     >
       <p className="max-w-prose text-sm text-muted">
         {project.summary}

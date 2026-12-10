@@ -76,7 +76,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-dvh bg-navy font-display text-ink antialiased">
-        <script dangerouslySetInnerHTML={{ __html: HERO_DOC_BOOT_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `${HERO_DOC_BOOT_SCRIPT}try{document.documentElement.classList.add("js");}catch(e){}`,
+          }}
+        />
         <style dangerouslySetInnerHTML={{ __html: HERO_CRITICAL_CSS }} />
         <script
           type="application/ld+json"
@@ -94,6 +98,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             [data-hero] .hero-letter { transform: none !important; filter: none !important; }
             [data-hero] .hero-widget { outline: none !important; box-shadow: none !important; }
             [data-hero] .widget-outline::before, [data-hero] .widget-outline::after { content: none !important; }
+            .pipeline-state { display: none !important; }
+            .pipeline-passed { max-height: none !important; opacity: 1 !important; padding: 0.65rem 0.85rem !important; border-color: #4ade80 !important; }
           `}</style>
         </noscript>
         <a href="#main" className="skip-link">
