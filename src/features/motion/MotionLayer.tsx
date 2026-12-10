@@ -8,20 +8,54 @@ import {
   useSyncExternalStore,
   type ComponentType,
 } from "react";
+import { Mascot } from "@/features/motion/Mascot";
 
 const SNAP_AT_MS = 150;
 const FLASH_AT_MS = 1000;
 const DONE_AT_MS = 1280;
 const SECTION_FLASH_MS = 240;
+const SEAM_MS = 900;
 const STA_SECTION_ID = "sta-friends-case-study";
 
+const HUD = [
+  "state: layout boxes (debug paint)",
+  "state: boxes snapped",
+  "state: hot reload",
+  "state: rendered",
+] as const;
+
 const JOURNEY = [
-  { id: "hero", label: "Running hero… 1/6", step: 1 },
-  { id: "projects", label: "Running projects… 2/6", step: 2 },
-  { id: "sta-friends-case-study", label: "Running STA Friends… 3/6", step: 3 },
-  { id: "experience", label: "Running experience… 4/6", step: 4 },
-  { id: "skills", label: "Running skills… 5/6", step: 5 },
-  { id: "contact", label: "Release v2027.1 ✓ 6/6", step: 6 },
+  { id: "hero", label: "Running hero… 1/6", step: 1, pose: "point" as const },
+  {
+    id: "sta-friends-case-study",
+    label: "Running STA Friends… 2/6",
+    step: 2,
+    pose: "point" as const,
+  },
+  {
+    id: "projects",
+    label: "Running projects… 3/6",
+    step: 3,
+    pose: "carry" as const,
+  },
+  {
+    id: "experience",
+    label: "Running experience… 4/6",
+    step: 4,
+    pose: "walk" as const,
+  },
+  {
+    id: "skills",
+    label: "Running skills… 5/6",
+    step: 5,
+    pose: "lift" as const,
+  },
+  {
+    id: "contact",
+    label: "Release v2027.1 ✓ 6/6",
+    step: 6,
+    pose: "flag" as const,
+  },
 ] as const;
 
 type JourneyStep = (typeof JOURNEY)[number];
@@ -30,8 +64,16 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function extrasOff() {
+  return document.documentElement.hasAttribute("data-extras-off");
+}
+
 function setHeroPhase(hero: HTMLElement, phase: "0" | "1" | "2" | "3") {
   hero.dataset.heroPhase = phase;
+  const hud = hero.querySelector(".hero-hud");
+  if (hud) {
+    hud.textContent = HUD[Number(phase)];
+  }
 }
 
 function subscribeMotionPref(onChange: () => void) {
@@ -48,6 +90,14 @@ function introIsAllowed() {
   return !prefersReducedMotion() && window.location.hash === "";
 }
 
+function playOnce(flag: Set<string>, id: string, run: () => void) {
+  if (flag.has(id) || prefersReducedMotion() || extrasOff()) {
+    return;
+  }
+  flag.add(id);
+  run();
+}
+
 export function MotionLayer() {
   const introTimers = useRef<number[]>([]);
   const introAllowed = useSyncExternalStore(
@@ -58,6 +108,7 @@ export function MotionLayer() {
   const [introDone, setIntroDone] = useState(false);
   const [strip, setStrip] = useState<JourneyStep | null>(null);
   const [stripPinned, setStripPinned] = useState(false);
+  const [pose, setPose] = useState<JourneyStep["pose"]>("point");
   const [Cursor, setCursor] = useState<ComponentType | null>(null);
   const introLive = introAllowed && !introDone;
 
@@ -122,10 +173,16 @@ export function MotionLayer() {
 
     const reduced = prefersReducedMotion();
     const flashTimers = new Map<HTMLElement, number>();
+    const played = new Set<string>();
 
     const markEntered = (section: HTMLElement, flash: boolean) => {
       section.classList.add("is-in");
-      if (!flash || reduced || section.dataset.hero !== undefined) {
+      if (
+        !flash ||
+        reduced ||
+        extrasOff() ||
+        section.dataset.hero !== undefined
+      ) {
         return;
       }
       section.classList.add("is-flash");
@@ -149,6 +206,49 @@ export function MotionLayer() {
           }
           const section = entry.target as HTMLElement;
           markEntered(section, true);
+          if (section.id === STA_SECTION_ID) {
+            playOnce(played, "hero-sta", () => {
+              document.documentElement.classList.add("seam-hero-sta");
+              window.setTimeout(
+                () =>
+                  document.documentElement.classList.remove("seam-hero-sta"),
+                SEAM_MS,
+              );
+            });
+          }
+          if (section.id === "projects") {
+            playOnce(played, "sta-proj", () => morphPhoneToThumb());
+          }
+          if (section.id === "experience") {
+            playOnce(played, "proj-exp", () => {
+              document.documentElement.classList.add("seam-proj-exp");
+              window.setTimeout(
+                () =>
+                  document.documentElement.classList.remove("seam-proj-exp"),
+                SEAM_MS,
+              );
+            });
+          }
+          if (section.id === "skills") {
+            playOnce(played, "exp-skills", () => {
+              document.documentElement.classList.add("seam-exp-skills");
+              window.setTimeout(
+                () =>
+                  document.documentElement.classList.remove("seam-exp-skills"),
+                SEAM_MS,
+              );
+            });
+          }
+          if (section.id === "contact") {
+            playOnce(played, "skills-rel", () => {
+              document.documentElement.classList.add("seam-skills-rel");
+              window.setTimeout(
+                () =>
+                  document.documentElement.classList.remove("seam-skills-rel"),
+                SEAM_MS,
+              );
+            });
+          }
           enterIo.unobserve(section);
         }
       },
@@ -202,6 +302,7 @@ export function MotionLayer() {
         }
         if (best) {
           setStrip(best);
+          setPose(best.pose);
         }
       },
       {
@@ -225,6 +326,47 @@ export function MotionLayer() {
       window.removeEventListener("wheel", pinStrip);
       window.removeEventListener("touchmove", pinStrip);
     };
+  }, []);
+
+  useEffect(() => {
+    const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
+    if (!pipeline) {
+      return;
+    }
+    const stages = [...pipeline.querySelectorAll<HTMLElement>("[data-stage]")];
+    if (stages.length === 0 || prefersReducedMotion()) {
+      return;
+    }
+
+    const ratios = new Map<Element, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(
+            entry.target,
+            entry.isIntersecting ? entry.intersectionRatio : 0,
+          );
+        }
+        let current = 0;
+        let best = -1;
+        stages.forEach((stage, i) => {
+          const ratio = ratios.get(stage) ?? 0;
+          if (ratio > best) {
+            best = ratio;
+            current = i;
+          }
+        });
+        stages.forEach((stage, i) => {
+          const state =
+            i < current ? "passed" : i === current ? "running" : "queued";
+          stage.dataset.state = state;
+        });
+        pipeline.dataset.passed = String(current);
+      },
+      { threshold: [0, 0.35, 0.6, 1], rootMargin: "-30% 0px -40% 0px" },
+    );
+    stages.forEach((stage) => io.observe(stage));
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -261,12 +403,20 @@ export function MotionLayer() {
     };
   }, []);
 
+  const showJourney = stripPinned && strip !== null;
+
   return (
     <>
       {introLive ? (
         <button type="button" className="hero-skip tap" onClick={finishIntro}>
           Skip intro
         </button>
+      ) : null}
+      <span className="seam-bolt" aria-hidden="true" />
+      {showJourney ? (
+        <div className="mascot-slot no-print" aria-hidden="true">
+          <Mascot pose={pose} />
+        </div>
       ) : null}
       {stripPinned && strip ? (
         <div className="status-strip no-print" aria-hidden="true">
@@ -282,4 +432,40 @@ export function MotionLayer() {
       {Cursor ? <Cursor /> : null}
     </>
   );
+}
+
+function morphPhoneToThumb() {
+  const phone = document.querySelector<HTMLElement>(".sta-phone-screen");
+  const thumb = document.querySelector<HTMLElement>("[data-morph-thumb]");
+  if (!phone || !thumb) {
+    return;
+  }
+  const from = phone.getBoundingClientRect();
+  const to = thumb.getBoundingClientRect();
+  if (from.width < 8 || to.width < 8) {
+    return;
+  }
+  const ghost = document.createElement("div");
+  ghost.className = "morph-ghost";
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.style.left = `${from.left}px`;
+  ghost.style.top = `${from.top}px`;
+  ghost.style.width = `${from.width}px`;
+  ghost.style.height = `${from.height}px`;
+  const img = phone.querySelector("img");
+  if (img) {
+    const clone = img.cloneNode(true) as HTMLImageElement;
+    clone.removeAttribute("sizes");
+    ghost.append(clone);
+  }
+  document.body.append(ghost);
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  const sx = to.width / from.width;
+  const sy = to.height / from.height;
+  window.requestAnimationFrame(() => {
+    ghost.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+    ghost.style.opacity = "0.2";
+  });
+  window.setTimeout(() => ghost.remove(), SEAM_MS);
 }
