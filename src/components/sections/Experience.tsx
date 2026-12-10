@@ -59,7 +59,7 @@ export function Experience({
                   <span className="pipeline-line pipeline-line--after" />
                 </div>
                 <article className="pipeline-role-card widget-outline elev-1 p-4 md:p-5">
-                  <h3 className="font-display text-lg font-semibold text-balance text-ink md:text-xl min-[1280px]:text-lg">
+                  <h3 className="font-display text-lg font-semibold text-balance text-ink md:text-xl">
                     {role.org}
                   </h3>
                   <p className="mt-1 text-sm text-ink">

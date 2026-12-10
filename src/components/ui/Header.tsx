@@ -8,8 +8,8 @@ import { HeaderNavLinks } from "@/components/ui/HeaderNavLinks";
 export function Header({ name }: { name: string }) {
   return (
     <header className="site-header no-print relative z-50 border-b border-line bg-navy">
-      <Container>
-        <div className="header-bar flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 py-1 min-[1280px]:flex-nowrap min-[1280px]:gap-2 md:h-14 md:flex-nowrap md:gap-3 md:py-0">
+      <Container className="max-w-full overflow-x-clip">
+        <div className="header-bar flex min-h-14 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1 min-[1280px]:flex-nowrap min-[1280px]:gap-2 md:h-14 md:flex-nowrap md:gap-3 md:py-0">
           <Link
             href="/"
             className="site-brand tap inline-flex shrink-0 items-center font-display text-sm font-semibold text-ink hover:text-accent md:text-base"
