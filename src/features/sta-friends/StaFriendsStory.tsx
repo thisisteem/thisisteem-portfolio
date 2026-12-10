@@ -376,7 +376,7 @@ export function StaFriendsStory({
                 </StaPhoneFrame>
               )}
               {Frame ? (
-                <p className="sta-downloads">
+                <p className="sta-downloads sta-downloads--outside">
                   <span className="sta-downloads-num">{countLabel}</span>
                   <span className="sta-downloads-sub">on Google Play</span>
                 </p>
