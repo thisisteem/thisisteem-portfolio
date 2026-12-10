@@ -1057,9 +1057,10 @@ html.js .pipeline-rerun {
   pointer-events: auto;
 }
 
-html.js .pipeline-rerun:disabled {
+html.js .pipeline-rerun[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
+  pointer-events: none;
 }
 
 .pipeline-run-header [data-pipeline-header] {
@@ -1291,6 +1292,8 @@ main > section.is-in .skills-group:nth-child(3) {
 
   .no-print,
   .pipeline-rerun,
+  .sta-story-controls,
+  .sta-step-caption,
   header,
   .hero-skip,
   .run-pill,

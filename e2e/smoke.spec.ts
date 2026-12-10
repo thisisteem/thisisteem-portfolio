@@ -408,26 +408,26 @@ test.describe("STA Friends device", () => {
     await page.getByRole("button", { name: "Show screen 1:" }).click();
     await expect(story).toHaveAttribute("data-active", "0");
     await expect(page.locator("[data-sta-caption]")).toHaveText(
-      "Rewards & campaigns",
+      "Prices, selling, and articles",
     );
 
     await page.getByRole("button", { name: "Next screen" }).click();
     await expect(story).toHaveAttribute("data-active", "1");
     await expect(page.locator("[data-sta-caption]")).toHaveText(
-      "Delivery scheduling + QR",
+      "Rubber price chart",
     );
 
     await page.getByRole("button", { name: "Next screen" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(story).toHaveAttribute("data-active", "2");
     await expect(page.locator("[data-sta-caption]")).toHaveText(
-      "Trading & rubber prices",
+      "Rubber sell flow",
     );
 
     await page.getByRole("button", { name: "Show screen 4:" }).click();
     await expect(story).toHaveAttribute("data-active", "3");
     await expect(page.locator("[data-sta-caption]")).toHaveText(
-      "Delivery tracking and QR codes",
+      "Delivery appointment and status",
     );
     await expect(
       page.getByRole("button", { name: "Next screen" }),
@@ -456,7 +456,7 @@ test.describe("Experience pipeline", () => {
 
     const rerun = page.getByRole("button", { name: "Re-run pipeline" });
     await expect(rerun).toBeVisible();
-    await expect(rerun).toBeEnabled();
+    await expect(rerun).toHaveAttribute("aria-disabled", "false");
     const heightBefore = await experience.evaluate(
       (el) => el.getBoundingClientRect().height,
     );
@@ -473,11 +473,13 @@ test.describe("Experience pipeline", () => {
     expect(Math.abs(heightDuring - heightBefore)).toBeLessThanOrEqual(8);
 
     await rerun.focus();
-    await expect(rerun).toBeDisabled();
+    await expect(rerun).toHaveAttribute("aria-disabled", "true");
+    await expect(rerun).toBeFocused();
     await expect(pipeline).toHaveAttribute("data-header-state", "complete", {
       timeout: 20_000,
     });
-    await expect(rerun).toBeEnabled();
+    await expect(rerun).toHaveAttribute("aria-disabled", "false");
+    await expect(rerun).toBeFocused();
   });
 });
 
@@ -487,6 +489,7 @@ test.describe("content rules", () => {
       const html = readFileSync(file, "utf8");
       expect(html, file).not.toMatch(/\bNDA\b/);
       expect(html, file).not.toMatch(/WePOS/i);
+      expect(html, file).not.toMatch(/"nda"\s*:/);
     }
 
     for (const path of ["/", "/resume", "/projects/cp-match"]) {
@@ -494,6 +497,7 @@ test.describe("content rules", () => {
       const html = await page.content();
       expect(html, path).not.toMatch(/\bNDA\b/);
       expect(html, path).not.toMatch(/WePOS/i);
+      expect(html, path).not.toMatch(/"nda"/);
     }
   });
 

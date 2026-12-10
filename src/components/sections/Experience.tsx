@@ -47,7 +47,7 @@ export function Experience({
             className="pipeline-rerun hud-btn tap no-print"
             data-pipeline-rerun=""
             aria-label="Re-run pipeline"
-            disabled
+            aria-disabled="true"
           >
             <RotateCw className="size-4" aria-hidden="true" />
             <span className="pipeline-rerun-label">Re-run pipeline</span>

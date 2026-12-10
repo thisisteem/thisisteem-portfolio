@@ -38,7 +38,6 @@ export const projects: Project[] = [
     ],
     links: [],
     images: [],
-    nda: true,
   },
   {
     slug: "lightremit",
@@ -110,7 +109,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "phone" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "sta-friends",
@@ -192,7 +190,7 @@ export const projects: Project[] = [
       image(
         "sta-friends",
         "promo-02-ios-store.webp",
-        "Store promo: checklist of rubber price, selling, and articles with a tilted phone",
+        "Store promo: checklist of rubber prices, selling, and articles with app mascot",
         780,
         1387,
         { promo: true, chrome: "plain" },
@@ -200,7 +198,7 @@ export const projects: Project[] = [
       image(
         "sta-friends",
         "promo-03-ios-store.webp",
-        "Store promo: book rubber delivery with a tilted phone showing an appointment screen",
+        "Store promo: rubber opening price and line chart in the app",
         780,
         1387,
         { promo: true, chrome: "plain" },
@@ -208,7 +206,7 @@ export const projects: Project[] = [
       image(
         "sta-friends",
         "promo-04-ios-store.webp",
-        "Store promo: rubber price updates with a price chart and tilted phone",
+        "Store promo: sell rubber flow from offer through delivery to payment",
         780,
         1387,
         { promo: true, chrome: "plain" },
@@ -216,13 +214,12 @@ export const projects: Project[] = [
       image(
         "sta-friends",
         "promo-05-ios-store.webp",
-        "Store promo: delivery status with two tilted phones and status icons",
+        "Store promo: book a rubber delivery date on a calendar and track status",
         780,
         1387,
         { promo: true, chrome: "plain" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "sta-backoffice",
@@ -273,7 +270,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "skyller",
@@ -327,7 +323,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "vm-kku",
@@ -381,7 +376,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "phone" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "tasana",
@@ -404,7 +398,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "virtual-run-kku",
@@ -451,7 +444,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "phone" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "bioquest",
@@ -505,7 +497,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "phone" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "smart-farm",
@@ -528,7 +519,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "okr-system",
@@ -559,7 +549,6 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
   {
     slug: "dalyble",
@@ -614,6 +603,5 @@ export const projects: Project[] = [
         { promo: false, chrome: "browser" },
       ),
     ],
-    nda: false,
   },
 ];

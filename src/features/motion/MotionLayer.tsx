@@ -480,7 +480,7 @@ export function MotionLayer() {
       setPipelineComplete(true);
       pipeline.dataset.headerState = "complete";
       if (rerunBtn && !prefersReducedMotion()) {
-        rerunBtn.disabled = false;
+        rerunBtn.setAttribute("aria-disabled", "false");
       }
     };
 
@@ -498,7 +498,8 @@ export function MotionLayer() {
       if (!rerunBtn) {
         return;
       }
-      rerunBtn.disabled = !enabled || prefersReducedMotion();
+      const locked = !enabled || prefersReducedMotion();
+      rerunBtn.setAttribute("aria-disabled", locked ? "true" : "false");
     };
 
     const applyStates = () => {
@@ -577,6 +578,12 @@ export function MotionLayer() {
     };
 
     const onRerun = () => {
+      if (
+        rerunBtn?.getAttribute("aria-disabled") === "true" &&
+        !prefersReducedMotion()
+      ) {
+        return;
+      }
       if (prefersReducedMotion()) {
         beginPipeline(true);
         return;

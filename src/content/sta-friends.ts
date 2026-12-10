@@ -7,27 +7,27 @@ type StaFriendsStepSource = {
 
 export const staFriendsSteps: StaFriendsStepSource[] = [
   {
-    id: "rewards",
-    title: "Rewards & campaigns",
-    body: "Coin rewards and redemption, marketing campaigns, and articles.",
+    id: "services",
+    title: "Prices, selling, and articles",
+    body: "Store promo highlights rubber prices, selling, and news and articles in one view.",
     imageIndex: 0,
   },
   {
-    id: "delivery",
-    title: "Delivery scheduling + QR",
-    body: "Delivery tracking and QR codes. Store promo screens cover booking rubber delivery and delivery status.",
+    id: "price-chart",
+    title: "Rubber price chart",
+    body: "Store promo shows opening rubber prices and a line chart in the app.",
     imageIndex: 1,
   },
   {
-    id: "trading",
-    title: "Trading & rubber prices",
-    body: "Rubber trading platform for Sri Trang Agro-Industry PCL. Store promo screens cover rubber price updates and selling.",
+    id: "sell-flow",
+    title: "Rubber sell flow",
+    body: "Store promo walks through offer for sale, schedule delivery, and receive payment.",
     imageIndex: 2,
   },
   {
-    id: "tracking",
-    title: "Delivery tracking and QR codes",
-    body: "Delivery tracking and QR codes.",
+    id: "delivery-appointment",
+    title: "Delivery appointment and status",
+    body: "Store promo covers booking a rubber delivery date and checking delivery status.",
     imageIndex: 3,
   },
 ];

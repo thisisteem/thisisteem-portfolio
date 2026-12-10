@@ -7,7 +7,6 @@ export const experience: Experience[] = [
     stage: "KKU Computer Engineering",
     summary:
       "Khon Kaen University, B.Eng. Computer Engineering, second-class honors, GPA 3.44. Team projects: Bioquest, Smart Farm, OKR System, Dalyble, and Virtual Run KKU.",
-    nda: false,
     job: "design-dev",
     status: "passed",
   },
@@ -17,7 +16,6 @@ export const experience: Experience[] = [
     stage: "Internship",
     summary:
       "TASANA, team internship: web app for creating and editing timed video subtitles.",
-    nda: false,
     job: "fullstack-intern",
     status: "passed",
   },
@@ -27,7 +25,6 @@ export const experience: Experience[] = [
     stage: "Freelance",
     summary:
       "Freelance, with one other developer: pets, vaccines, vet appointments, and real\u2011time vet chat. Published the app to the App Store and Google Play.",
-    nda: false,
     job: "mobile-frontend",
     status: "passed",
   },
@@ -38,7 +35,6 @@ export const experience: Experience[] = [
     stage: "Sep 2022 – Jan 2026",
     summary:
       "LightRemit, STA Friends, STA Back Office, and Skyller Platforms. On STA Friends: joined at login, built most of the app, then Flutter frontend lead — sprint planning, code review, mentoring juniors, and automated CI/CD.",
-    nda: false,
     job: "mobile-developer",
     status: "passed",
   },
@@ -49,7 +45,6 @@ export const experience: Experience[] = [
     stage: "Jan 2026 – Dec 2026",
     summary:
       "Offline-first Flutter POS app (staff + admin), SQL/local storage, receipt printers, and barcode scanners.",
-    nda: true,
     job: "mobile-developer",
     status: "running",
   },
