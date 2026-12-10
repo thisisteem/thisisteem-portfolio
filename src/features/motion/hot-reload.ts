@@ -42,44 +42,6 @@ function removeToast() {
   toast = null;
 }
 
-function layoutToast() {
-  if (!toast) {
-    return;
-  }
-  const hud = document.getElementById("hud-slot");
-  const header =
-    document.querySelector<HTMLElement>(".site-header") ??
-    document.querySelector("header");
-  const brand = document.querySelector<HTMLElement>(".site-brand");
-  const width = toast.offsetWidth || 140;
-  const height = toast.offsetHeight || 28;
-  const hudRect = hud?.getBoundingClientRect();
-  const headerRect = header?.getBoundingClientRect();
-  const brandRect = brand?.getBoundingClientRect();
-  const candidateLeft = (hudRect?.left ?? 8) - width - 8;
-  const overlapsBrand = Boolean(
-    brandRect && candidateLeft < brandRect.right + 8,
-  );
-  const dockBelow = overlapsBrand;
-
-  if (dockBelow && headerRect) {
-    const rightPad = hudRect
-      ? Math.max(8, window.innerWidth - hudRect.right)
-      : 12;
-    toast.style.top = `${headerRect.bottom + 8}px`;
-    toast.style.left = "auto";
-    toast.style.right = `${rightPad}px`;
-    return;
-  }
-
-  if (!hudRect) {
-    return;
-  }
-  toast.style.top = `${hudRect.top + Math.max(0, (hudRect.height - height) / 2)}px`;
-  toast.style.left = `${Math.max(8, candidateLeft)}px`;
-  toast.style.right = "auto";
-}
-
 function showToast(message: string) {
   if (!toast) {
     toast = document.createElement("p");
@@ -92,8 +54,6 @@ function showToast(message: string) {
   }
   toast.textContent = message;
   toast.classList.remove("hot-reload-toast--out");
-  layoutToast();
-  window.requestAnimationFrame(layoutToast);
 }
 
 function scheduleToastOut() {

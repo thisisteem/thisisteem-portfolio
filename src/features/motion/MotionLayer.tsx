@@ -299,12 +299,18 @@ export function MotionLayer() {
 
   useEffect(() => {
     const onReplay = () => {
-      const section =
-        sectionInView() ?? document.querySelector<HTMLElement>("[data-hero]");
+      const section = sectionInView();
       if (!section) {
         return;
       }
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
       void playHotReload(section, { source: "manual" });
+      requestAnimationFrame(() => {
+        if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+          window.scrollTo(scrollX, scrollY);
+        }
+      });
     };
     window.addEventListener(REPLAY_HERO_EVENT, onReplay);
     return () => window.removeEventListener(REPLAY_HERO_EVENT, onReplay);
@@ -626,11 +632,12 @@ export function MotionLayer() {
       }
       if (key === "r") {
         event.preventDefault();
+        event.stopPropagation();
         dispatchReplayHero();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
   useEffect(() => {

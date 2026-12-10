@@ -86,7 +86,10 @@ async function collectOcclusion(page: Page) {
         []),
     ];
     const overlays = [...document.querySelectorAll("[data-hot-reload]")].filter(
-      (el) => el.getAttribute("data-hot-reload") !== "host",
+      (el) => {
+        const kind = el.getAttribute("data-hot-reload");
+        return kind !== "host" && kind !== "toast";
+      },
     );
 
     const overlap = (a: DOMRect, b: DOMRect) =>
@@ -124,6 +127,67 @@ async function collectOcclusion(page: Page) {
     }
 
     return hits;
+  });
+}
+
+async function toastHeaderOverlaps(page: Page) {
+  return page.evaluate(() => {
+    const toast = document.querySelector("[data-hot-reload='toast']");
+    const header = document.querySelector("header");
+    const hits: string[] = [];
+    if (!toast || !header) {
+      return hits;
+    }
+    const toastRect = toast.getBoundingClientRect();
+    const controls = header.querySelectorAll(
+      "a, button, .issue-count, .run-pill, nav, .hud-btn, #run-pill-slot, #run-pill-slot *, #issue-slot, #issue-slot *, .view-switch-link, .header-menu summary",
+    );
+    const overlaps = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right &&
+      a.right > b.left &&
+      a.top < b.bottom &&
+      a.bottom > b.top;
+    for (const el of controls) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        continue;
+      }
+      if (overlaps(toastRect, rect)) {
+        const label =
+          el instanceof HTMLElement
+            ? el.className || el.id || el.tagName.toLowerCase()
+            : "node";
+        hits.push(label);
+      }
+    }
+    return hits;
+  });
+}
+
+async function toastInViewport(page: Page) {
+  return page.evaluate(() => {
+    const toast = document.querySelector("[data-hot-reload='toast']");
+    if (!toast) {
+      return { ok: false, reason: "no toast" };
+    }
+    const rect = toast.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const inView =
+      rect.top >= 0 &&
+      rect.left >= 0 &&
+      rect.bottom <= vh &&
+      rect.right <= vw;
+    return {
+      ok: inView,
+      rect: {
+        top: rect.top,
+        left: rect.left,
+        bottom: rect.bottom,
+        right: rect.right,
+      },
+      viewport: { width: vw, height: vh },
+    };
   });
 }
 
@@ -211,6 +275,55 @@ test.describe("hot reload R", () => {
         timeout: 3_000,
       })
       .toBe(0);
+  });
+
+  for (const width of [1440, 1280, 1024, 768, 480, 390] as const) {
+    test(`toast does not overlap header controls at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/", { waitUntil: "load" });
+      await waitForMotionReady(page);
+
+      const reload = page.getByRole("button", { name: "Hot reload" });
+      await reload.click();
+      await expect(page.locator("[data-hot-reload='toast']")).toBeVisible();
+      await expect
+        .poll(async () => page.locator("[data-hot-reload='toast']").innerText())
+        .toMatch(/Reloaded in \d+ms/);
+
+      const overlaps = await toastHeaderOverlaps(page);
+      expect(overlaps, overlaps.join("\n")).toEqual([]);
+
+      const placement = await toastInViewport(page);
+      expect(placement.ok, JSON.stringify(placement)).toBe(true);
+    });
+  }
+
+  test("toast stays on-screen when R is pressed mid-page via keyboard", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "load" });
+    await waitForMotionReady(page);
+
+    await page.locator("#experience").scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    expect(scrollY).toBeGreaterThan(200);
+
+    await page.keyboard.press("r");
+    await expect(page.locator("[data-hot-reload='toast']")).toBeVisible();
+
+    const placement = await toastInViewport(page);
+    expect(placement.ok, JSON.stringify(placement)).toBe(true);
+
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBe(scrollY);
+
+    await expect
+      .poll(async () => page.locator("[data-hot-reload='toast']").innerText())
+      .toMatch(/Reloaded in \d+ms/);
   });
 
   test("print shows STA Friends heading text without token boxes", async ({
