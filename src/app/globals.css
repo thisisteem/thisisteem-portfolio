@@ -5,6 +5,10 @@
   --color-navy: #070d1a;
   --color-navy-mid: #0b1224;
   --color-navy-raised: #141c32;
+  --color-surface: #111c36;
+  --color-surface-raised: #1c2a4a;
+  --color-surface-border: rgb(148 180 255 / 0.12);
+  --color-surface-border-strong: rgb(148 180 255 / 0.14);
   --color-ink: #e8eef8;
   --color-muted: #c2cde0;
   --color-accent: #3ec8ff;
@@ -16,8 +20,12 @@
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
   --elev-0: none;
-  --elev-1: 0 12px 36px rgb(2 8 20 / 0.42), 0 0 0 1px rgb(36 48 73 / 0.72);
-  --elev-2: 0 18px 48px rgb(2 8 20 / 0.54), 0 0 0 1px rgb(52 70 104 / 0.88);
+  --elev-1:
+    0 12px 36px rgb(2 8 20 / 0.42), 0 0 0 1px var(--color-surface-border),
+    inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elev-2:
+    0 18px 48px rgb(2 8 20 / 0.5), 0 0 0 1px var(--color-surface-border-strong),
+    inset 0 1px 0 rgb(255 255 255 / 0.045);
   --elev-3:
     0 24px 60px rgb(2 8 20 / 0.62),
     0 0 0 1px color-mix(in srgb, var(--color-line) 78%, var(--color-accent));
@@ -81,11 +89,11 @@ main {
   inset: 0;
   background-image: radial-gradient(
     circle,
-    color-mix(in srgb, var(--color-accent) 22%, transparent) 1px,
+    color-mix(in srgb, var(--color-accent) 14%, transparent) 1px,
     transparent 1.15px
   );
   background-size: 26px 26px;
-  opacity: 0.28;
+  opacity: 0.17;
 }
 
 .site-bg-glow {
@@ -180,8 +188,9 @@ main {
   box-sizing: border-box;
   overflow: visible;
   padding: 1.75rem 1.15rem 1.5rem;
+  border: 1px solid var(--color-surface-border);
   border-radius: 1.15rem;
-  background: var(--color-navy-mid);
+  background: var(--color-surface);
   box-shadow: var(--elev-1);
 }
 
@@ -189,6 +198,23 @@ main {
   .section-surface {
     padding: 2.5rem 2.5rem 2rem;
     border-radius: 1.35rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-surface {
+    width: 100vw;
+    max-width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding: 1.5rem 12px 1.35rem;
+    border-radius: 0;
+    border-right: 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-surface-border);
+    border-bottom: 1px solid var(--color-surface-border);
+    box-shadow:
+      0 12px 36px rgb(2 8 20 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 }
 
@@ -1165,6 +1191,15 @@ main > section.is-in .skills-group:nth-child(3) {
 
   .site-bg {
     display: none !important;
+  }
+
+  .section-surface {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    max-width: none !important;
   }
 
   .section-surface,
@@ -2795,7 +2830,23 @@ html.js
 
 .project-card {
   position: relative;
+  background: var(--color-surface-raised);
   box-shadow: var(--elev-2);
+}
+
+@media (max-width: 767px) {
+  #experience .pipeline-role-card {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    padding: 0;
+  }
+
+  #experience .pipeline-role-card.widget-outline::before,
+  #experience .pipeline-role-card.widget-outline::after {
+    content: none;
+  }
 }
 
 .device-frame {

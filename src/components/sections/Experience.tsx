@@ -58,7 +58,7 @@ export function Experience({
                   <span className="pipeline-node is-queued" />
                   <span className="pipeline-line pipeline-line--after" />
                 </div>
-                <article className="widget-outline elev-1 bg-navy-raised p-4 md:p-5">
+                <article className="pipeline-role-card widget-outline elev-1 bg-navy-raised p-4 md:p-5">
                   <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
                     {role.org}
                   </h3>

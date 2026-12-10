@@ -23,7 +23,7 @@ export function ProjectCard({
         data-inspect="Card"
         data-widget="ProjectCard"
         data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
-        className="project-card widget-outline elev-2 scroll-mt-8 bg-navy-raised p-3"
+        className="project-card widget-outline elev-2 scroll-mt-8 p-3"
       >
         <Link
           href={href}
@@ -57,7 +57,7 @@ export function ProjectCard({
       data-inspect="Card"
       data-widget="ProjectCard"
       data-widget-path={`Scaffold › Column › ProjectCard › ${project.title}`}
-      className="project-card widget-outline elev-2 h-full scroll-mt-8 bg-navy-raised p-4 md:p-5"
+      className="project-card widget-outline elev-2 h-full scroll-mt-8 p-4 md:p-5"
     >
       <Link
         href={href}
@@ -78,9 +78,9 @@ export function ProjectCard({
             <Screenshot image={cover} title={project.title} />
           </div>
         ) : null}
-        <h4 className="font-display text-xl font-semibold text-ink">
+        <h3 className="font-display text-xl font-semibold text-ink">
           {project.title}
-        </h4>
+        </h3>
         <p className="mt-2 font-mono text-xs leading-5 text-muted">{line}</p>
         {project.period ? (
           <p className="mt-2 font-mono text-xs text-muted">{project.period}</p>
